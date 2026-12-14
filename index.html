@@ -66,6 +66,9 @@
   .place .meta { font-size:13px; color:var(--muted); margin-top:2px; }
   .place .tags { margin-top:6px; display:flex; gap:4px; flex-wrap:wrap; }
   .place .tags span { font-size:11px; background:var(--sunk); border-radius:6px; padding:1px 7px; color:var(--muted); }
+  .place .how { font-weight:600; }
+  .place .how.walk { color:var(--ok); }
+  .place .how.drive { color:#3b6fb6; }
   .place .badge { font-size:11px; color:var(--accent-dark); font-weight:600; }
 
   .history { margin-top:26px; font-size:13px; color:var(--muted); }
@@ -119,7 +122,8 @@ const st = {
   cuisines: new Set(saved.cuisines || []),
   tags: new Set(saved.tags || []),
   maxPrice: saved.maxPrice || 3,
-  maxWalk: saved.maxWalk || 0,         // 0 = no limit (set after loading)
+  mode: saved.mode || 'any',           // 'any' | 'walk' | 'drive'
+  maxMins: saved.maxMins || 0,         // 0 = no time limit
   avoidRecent: saved.avoidRecent !== false,
   history: saved.history || [],        // [{name, date}]
   skipped: saved.skippedDate === today() ? new Set(saved.skipped || []) : new Set(), // "not today" list resets daily
@@ -128,7 +132,7 @@ const st = {
 function persist() {
   try {
     localStorage.setItem('lunchgohere', JSON.stringify({
-      cuisines: [...st.cuisines], tags: [...st.tags], maxPrice: st.maxPrice, maxWalk: st.maxWalk,
+      cuisines: [...st.cuisines], tags: [...st.tags], maxPrice: st.maxPrice, mode: st.mode, maxMins: st.maxMins,
       avoidRecent: st.avoidRecent, history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(),
     }));
   } catch (e) {}
@@ -158,7 +162,8 @@ function toPlaces(text) {
   const head = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
   const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
   const iName = col('name', 'place'), iCui = col('cuisine', 'type', 'category'), iPrice = col('price', 'cost'),
-        iWalk = col('walk_mins', 'walk', 'minutes', 'distance'), iTags = col('tags'), iNotes = col('notes', 'note'), iMap = col('map', 'link', 'url');
+        iHow = col('how', 'mode', 'travel', 'getting_there'), iMins = col('mins', 'minutes', 'time', 'travel_mins'),
+        iWalk = col('walk_mins', 'walk', 'distance'), iDrive = col('drive_mins', 'drive'), iTags = col('tags'), iNotes = col('notes', 'note'), iMap = col('map', 'link', 'url');
   if (iName < 0) throw new Error('The first row must be the column names and include "name".');
   const get = (r, i) => (i >= 0 && r[i] !== undefined ? r[i].trim() : '');
   return rows.slice(1).map(r => {
@@ -166,7 +171,9 @@ function toPlaces(text) {
     const price = /^\$+$/.test(p) ? p.length : Math.min(3, Math.max(1, parseInt(p, 10) || 2));
     return {
       name: get(r, iName), cuisine: get(r, iCui) || 'Other', price,
-      walk: parseInt(get(r, iWalk), 10) || 0,
+      // "how" says walk or drive; older lists with a walk_mins (or drive_mins) column still work
+      how: /drive|car|grab|taxi/i.test(get(r, iHow)) || (!get(r, iHow) && !get(r, iWalk) && get(r, iDrive)) ? 'drive' : 'walk',
+      mins: parseInt(get(r, iMins) || get(r, iWalk) || get(r, iDrive), 10) || 0,
       tags: get(r, iTags).split(/[;|]/).map(t => t.trim().toLowerCase()).filter(Boolean),
       notes: get(r, iNotes), map: get(r, iMap),
     };
@@ -192,9 +199,7 @@ async function load() {
 }
 function setPlaces(list, from) {
   places = list;
-  const walks = places.map(p => p.walk).filter(Boolean);
-  const maxW = walks.length ? Math.max(...walks) : 0;
-  if (!st.maxWalk || st.maxWalk > maxW) st.maxWalk = maxW;
+  if (st.maxMins >= maxMinsFor(st.mode)) st.maxMins = 0;
   const cuis = new Set(places.map(p => p.cuisine)), tags = new Set(places.flatMap(p => p.tags));
   st.cuisines = new Set([...st.cuisines].filter(c => cuis.has(c)));
   st.tags = new Set([...st.tags].filter(t => tags.has(t)));
@@ -211,7 +216,8 @@ function recentNames() {
 function why(p) { // reason a place is filtered out, or '' if it's in
   if (st.cuisines.size && !st.cuisines.has(p.cuisine)) return 'cuisine';
   if (p.price > st.maxPrice) return 'price';
-  if (st.maxWalk && p.walk > st.maxWalk) return 'walk';
+  if (st.mode !== 'any' && p.how !== st.mode) return st.mode === 'walk' ? 'needs a drive' : 'walking distance';
+  if (st.maxMins && p.mins > st.maxMins) return 'too far';
   if ([...st.tags].some(t => !p.tags.includes(t))) return 'tags';
   if (st.skipped.has(p.name)) return 'not today';
   if (st.avoidRecent && recentNames().has(p.name)) return 'had it recently';
@@ -219,23 +225,33 @@ function why(p) { // reason a place is filtered out, or '' if it's in
 }
 const candidates = () => places.filter(p => !why(p));
 const $$$ = n => '$'.repeat(n);
+const HOW = { walk: { icon: '🚶', word: 'walk' }, drive: { icon: '🚗', word: 'drive' } };
+const travel = p => `${HOW[p.how].icon} ${p.mins ? `${p.mins} min ${HOW[p.how].word}` : (p.how === 'walk' ? 'Walkable' : 'Drive')}`;
+function maxMinsFor(mode) {
+  const m = places.filter(p => mode === 'any' || p.how === mode).map(p => p.mins).filter(Boolean);
+  return m.length ? Math.max(...m) : 0;
+}
 
 /* ---------- rendering ---------- */
 function renderFilters() {
   const cuis = [...new Set(places.map(p => p.cuisine))].sort();
   const tags = [...new Set(places.flatMap(p => p.tags))].sort();
-  const walks = places.map(p => p.walk).filter(Boolean), maxW = walks.length ? Math.max(...walks) : 0;
+  const maxW = maxMinsFor(st.mode);
+  const hasDrive = places.some(p => p.how === 'drive'), hasWalk = places.some(p => p.how === 'walk');
+  const modeChip = (m, label) => `<button class="chip${st.mode === m ? ' on' : ''}" data-mode="${m}">${label}</button>`;
   $('#filters').innerHTML = `
     <div><span class="lbl">Cuisine</span><span class="chips">${cuis.map(c => `<button class="chip${st.cuisines.has(c) ? ' on' : ''}" data-cui="${esc(c)}">${esc(c)}</button>`).join('')}</span></div>
     ${tags.length ? `<div><span class="lbl">Must be</span><span class="chips">${tags.map(t => `<button class="chip${st.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</span></div>` : ''}
     <div><span class="lbl">Budget</span><span class="chips">${[1, 2, 3].map(n => `<button class="chip${st.maxPrice === n ? ' on' : ''}" data-price="${n}">${n < 3 ? 'up to ' : 'any '}${$$$(n)}</button>`).join('')}</span></div>
-    ${maxW ? `<div><span class="lbl">Walk</span><input type="range" id="walk" min="1" max="${maxW}" value="${st.maxWalk || maxW}"> <b id="walkV">${st.maxWalk >= maxW ? 'any' : '≤ ' + st.maxWalk + ' min'}</b></div>` : ''}
+    ${hasDrive && hasWalk ? `<div><span class="lbl">Getting there</span><span class="chips">${modeChip('any', 'Either')}${modeChip('walk', '🚶 Walk')}${modeChip('drive', '🚗 Drive')}</span></div>` : ''}
+    ${maxW ? `<div><span class="lbl">${st.mode === 'drive' ? 'Drive' : st.mode === 'walk' ? 'Walk' : 'Time'}</span><input type="range" id="walk" min="1" max="${maxW}" value="${st.maxMins || maxW}"> <b id="walkV">${st.maxMins ? '≤ ' + st.maxMins + ' min' : 'any'}</b></div>` : ''}
     <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
   $('#filters').querySelectorAll('[data-cui]').forEach(b => b.onclick = () => { toggle(st.cuisines, b.dataset.cui); });
   $('#filters').querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { toggle(st.tags, b.dataset.tag); });
   $('#filters').querySelectorAll('[data-price]').forEach(b => b.onclick = () => { st.maxPrice = +b.dataset.price; changed(); });
   const w = $('#walk');
-  if (w) w.oninput = () => { st.maxWalk = +w.value; $('#walkV').textContent = st.maxWalk >= maxW ? 'any' : `≤ ${st.maxWalk} min`; persist(); renderList(); };
+  if (w) w.oninput = () => { st.maxMins = +w.value >= maxW ? 0 : +w.value; $('#walkV').textContent = st.maxMins ? `≤ ${st.maxMins} min` : 'any'; persist(); renderList(); };
+  $('#filters').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { st.mode = b.dataset.mode; st.maxMins = 0; changed(); });
   $('#avoid').onchange = e => { st.avoidRecent = e.target.checked; changed(); };
 }
 function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); changed(); }
@@ -248,7 +264,7 @@ function renderList() {
     const out = why(p);
     return `<div class="place${out ? ' out' : ''}${st.current === p ? ' picked' : ''}" data-i="${i}" title="${out ? 'Filtered out: ' + out : 'Click to choose this one'}">
       <div class="top"><b>${esc(p.name)}</b><span class="price">${$$$(p.price)}</span></div>
-      <div class="meta">${esc(p.cuisine)}${p.walk ? ` · ${p.walk} min walk` : ''}${out ? ` · <span class="badge">${esc(out)}</span>` : ''}</div>
+      <div class="meta"><span class="how ${p.how}">${travel(p)}</span> · ${esc(p.cuisine)}${out ? ` · <span class="badge">${esc(out)}</span>` : ''}</div>
       ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
     </div>`;
   }).join('');
@@ -263,7 +279,7 @@ function show(p, landed) {
   reel.classList.remove('spinning', 'landed');
   if (landed) { void reel.offsetWidth; reel.classList.add('landed'); }
   $('#q').textContent = 'Lunch go here:';
-  $('#details').innerHTML = `<div class="facts"><span class="fact">${esc(p.cuisine)}</span><span class="fact">${$$$(p.price)}</span>${p.walk ? `<span class="fact">🚶 ${p.walk} min</span>` : ''}${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
+  $('#details').innerHTML = `<div class="facts"><span class="fact">${esc(p.cuisine)}</span><span class="fact">${$$$(p.price)}</span><span class="fact">${travel(p)}</span>${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
     ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note"><a href="${esc(mapLink(p))}" target="_blank" rel="noopener">Open in Maps ↗</a></div>`;
   $('#again').hidden = false; $('#eat').hidden = false;
   $('#pick').textContent = 'Pick again';

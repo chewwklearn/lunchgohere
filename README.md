@@ -13,7 +13,8 @@ All the places live in [`places.csv`](places.csv), next to `index.html`. To chan
 | `name` | The place (required) | `Ah Seng Chicken Rice` |
 | `cuisine` | Used for the cuisine filter | `Local` |
 | `price` | `1` cheap, `2` mid, `3` treat (or `$`, `$$`, `$$$`) | `1` |
-| `walk_mins` | Minutes to walk there | `5` |
+| `how` | `walk` (walkable) or `drive` | `walk` |
+| `mins` | Minutes to get there, walking or driving | `5` |
 | `tags` | Anything, split with `;` | `vegetarian;aircon` |
 | `notes` | Shown under the pick | `Closed Mondays` |
 | `map` | A map link (optional; blank searches Google Maps by name) | |
@@ -25,7 +26,8 @@ Lines starting with `#` are ignored. If a value contains a comma, put it in "dou
 - **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one.
 - **Nah, another one** (or **N**) skips that place for the rest of today and picks again.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
-- **Filters:** cuisine, "must be" tags, budget and walking time. You can also click any place in the list to choose it yourself.
+- **Getting there:** choose **Either**, **🚶 Walk** or **🚗 Drive**. Every place in the list shows whether it's walkable or a drive, and how many minutes it takes.
+- **Filters:** cuisine, "must be" tags, budget and travel time. You can also click any place in the list to choose it yourself.
 
 Filters and history are saved in your own browser only.
 
