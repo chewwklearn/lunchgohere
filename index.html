@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lunch go here?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+<style>
+  :root {
+    --bg:#fbf7f1; --surface:#fff; --sunk:#f3eee6; --line:#ebe4d9; --line2:#dcd3c5;
+    --text:#24201b; --muted:#73695d; --faint:#a39886;
+    --accent:#e4572e; --accent-dark:#c8431d; --accent-soft:#fdebe4; --ok:#2f8f5b;
+    --shadow:0 1px 2px rgba(60,40,20,.05), 0 6px 18px rgba(60,40,20,.06);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 60px; }
+  button, select { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line2); border-radius:10px; padding:8px 14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:#c9bda9; background:#fffdfa; }
+  button:disabled { opacity:.45; cursor:default; }
+  a { color:var(--accent-dark); }
+  .muted { color:var(--muted); }
+
+  header { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  h1 { margin:0; font-size:28px; letter-spacing:-.01em; }
+  h1 em { font-family:Georgia,"Times New Roman",serif; font-weight:500; color:var(--accent); }
+  #source { font-size:13px; }
+
+  /* the picker */
+  .stage { background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:30px 24px 26px; text-align:center; }
+  .q { color:var(--muted); font-size:14px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+  #reel { font-size:clamp(28px, 6vw, 46px); font-weight:700; letter-spacing:-.015em; min-height:1.3em; margin:10px 0 6px; transition:color .2s; }
+  #reel.spinning { color:var(--faint); }
+  #reel.landed { animation:pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0% { transform:scale(.85); } 100% { transform:scale(1); } }
+  #details { min-height:52px; color:var(--muted); }
+  .facts { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:6px 0; }
+  .fact { background:var(--sunk); border-radius:999px; padding:3px 11px; font-size:13px; color:var(--text); }
+  .note { font-size:14px; margin-top:4px; }
+  .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .go { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; font-size:17px; padding:12px 26px; border-radius:12px; box-shadow:0 4px 14px rgba(228,87,46,.3); }
+  .go:hover:not(:disabled) { background:var(--accent-dark); border-color:var(--accent-dark); }
+  .hint { margin-top:10px; font-size:12px; color:var(--faint); }
+  kbd { font:600 11px ui-monospace,Consolas,monospace; background:var(--surface); border:1px solid var(--line2); border-bottom-width:2px; border-radius:5px; padding:0 6px; color:var(--text); }
+
+  /* filters */
+  .filters { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; margin:22px 2px 12px; }
+  .filters .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:600; margin-right:6px; }
+  .chips { display:inline-flex; gap:6px; flex-wrap:wrap; vertical-align:middle; }
+  .chip { border-radius:999px; padding:4px 12px; font-size:13px; }
+  .chip.on { background:var(--accent-soft); border-color:#f3b9a5; color:var(--accent-dark); font-weight:600; }
+  input[type=range] { accent-color:var(--accent); vertical-align:middle; width:120px; }
+  label.check { display:inline-flex; gap:6px; align-items:center; cursor:pointer; font-size:14px; }
+  input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; }
+
+  /* list */
+  .count { font-size:13px; color:var(--muted); margin:0 2px 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  .place { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow); cursor:pointer; transition:border-color .15s, transform .15s; }
+  .place:hover { border-color:var(--line2); transform:translateY(-1px); }
+  .place.picked { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .place.out { opacity:.45; }
+  .place .top { display:flex; gap:8px; align-items:baseline; }
+  .place b { flex:1; }
+  .place .price { color:var(--ok); font-weight:600; font-size:13px; }
+  .place .meta { font-size:13px; color:var(--muted); margin-top:2px; }
+  .place .tags { margin-top:6px; display:flex; gap:4px; flex-wrap:wrap; }
+  .place .tags span { font-size:11px; background:var(--sunk); border-radius:6px; padding:1px 7px; color:var(--muted); }
+  .place .badge { font-size:11px; color:var(--accent-dark); font-weight:600; }
+
+  .history { margin-top:26px; font-size:13px; color:var(--muted); }
+  .history b { color:var(--text); font-weight:600; }
+  .history button { padding:2px 8px; font-size:12px; margin-left:6px; }
+
+  .problem { background:#fff4e5; border:1px solid #f1d3a6; border-radius:12px; padding:14px 16px; margin-bottom:16px; color:#7a4b10; }
+  .problem code { background:#fff; padding:1px 5px; border-radius:4px; }
+  @media (prefers-reduced-motion: reduce) { #reel.landed { animation:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lunch go <em>here</em>?</h1>
+    <span id="source" class="muted"></span>
+  </header>
+
+  <div id="problem"></div>
+
+  <section class="stage">
+    <div class="q" id="q">Where's lunch today?</div>
+    <div id="reel">…</div>
+    <div id="details"></div>
+    <div class="actions">
+      <button class="go" id="pick" disabled>Pick for me</button>
+      <button id="again" hidden>Nah, another one</button>
+      <button id="eat" hidden>Let's go 👍</button>
+    </div>
+    <div class="hint">Press <kbd>Space</kbd> to pick · <kbd>N</kbd> for another · <kbd>Enter</kbd> to lock it in</div>
+  </section>
+
+  <section class="filters" id="filters"></section>
+  <div class="count" id="count"></div>
+  <section class="grid" id="list"></section>
+  <section class="history" id="history"></section>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const DATA_FILE = 'places.csv';
+const AVOID_DAYS = 3;          // places eaten in the last N days are skipped (if the box is ticked)
+const today = () => new Date().toISOString().slice(0, 10);
+
+let places = [];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('lunchgohere') || '{}'); } catch (e) {}
+const st = {
+  cuisines: new Set(saved.cuisines || []),
+  tags: new Set(saved.tags || []),
+  maxPrice: saved.maxPrice || 3,
+  maxWalk: saved.maxWalk || 0,         // 0 = no limit (set after loading)
+  avoidRecent: saved.avoidRecent !== false,
+  history: saved.history || [],        // [{name, date}]
+  skipped: saved.skippedDate === today() ? new Set(saved.skipped || []) : new Set(), // "not today" list resets daily
+  current: null, spinning: false,
+};
+function persist() {
+  try {
+    localStorage.setItem('lunchgohere', JSON.stringify({
+      cuisines: [...st.cuisines], tags: [...st.tags], maxPrice: st.maxPrice, maxWalk: st.maxWalk,
+      avoidRecent: st.avoidRecent, history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(),
+    }));
+  } catch (e) {}
+}
+
+/* ---------- reading places.csv ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], field = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()) && !r[0].trim().startsWith('#'));
+}
+function toPlaces(text) {
+  const rows = parseCSV(text.replace(/^﻿/, ''));
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
+  const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+  const iName = col('name', 'place'), iCui = col('cuisine', 'type', 'category'), iPrice = col('price', 'cost'),
+        iWalk = col('walk_mins', 'walk', 'minutes', 'distance'), iTags = col('tags'), iNotes = col('notes', 'note'), iMap = col('map', 'link', 'url');
+  if (iName < 0) throw new Error('The first row must be the column names and include "name".');
+  const get = (r, i) => (i >= 0 && r[i] !== undefined ? r[i].trim() : '');
+  return rows.slice(1).map(r => {
+    const p = get(r, iPrice);
+    const price = /^\$+$/.test(p) ? p.length : Math.min(3, Math.max(1, parseInt(p, 10) || 2));
+    return {
+      name: get(r, iName), cuisine: get(r, iCui) || 'Other', price,
+      walk: parseInt(get(r, iWalk), 10) || 0,
+      tags: get(r, iTags).split(/[;|]/).map(t => t.trim().toLowerCase()).filter(Boolean),
+      notes: get(r, iNotes), map: get(r, iMap),
+    };
+  }).filter(p => p.name);
+}
+async function load() {
+  try {
+    const res = await fetch(DATA_FILE, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${DATA_FILE} not found (${res.status})`);
+    setPlaces(toPlaces(await res.text()), DATA_FILE);
+  } catch (e) {
+    const local = location.protocol === 'file:';
+    $('#problem').innerHTML = `<div class="problem"><b>Couldn't read <code>${DATA_FILE}</code>.</b> ${local
+      ? 'Browsers block a page opened straight from your disk from reading files beside it. It works on GitHub Pages, or you can pick the file here:'
+      : esc(e.message) + '. Pick the file to use it for now:'}
+      <input type="file" id="filePick" accept=".csv,text/csv,text/plain" style="margin-left:6px"></div>`;
+    $('#filePick').onchange = async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      try { setPlaces(toPlaces(await f.text()), f.name); $('#problem').innerHTML = ''; }
+      catch (err) { alert(err.message); }
+    };
+  }
+}
+function setPlaces(list, from) {
+  places = list;
+  const walks = places.map(p => p.walk).filter(Boolean);
+  const maxW = walks.length ? Math.max(...walks) : 0;
+  if (!st.maxWalk || st.maxWalk > maxW) st.maxWalk = maxW;
+  const cuis = new Set(places.map(p => p.cuisine)), tags = new Set(places.flatMap(p => p.tags));
+  st.cuisines = new Set([...st.cuisines].filter(c => cuis.has(c)));
+  st.tags = new Set([...st.tags].filter(t => tags.has(t)));
+  $('#source').textContent = `${places.length} places · from ${from}`;
+  $('#pick').disabled = !places.length;
+  renderFilters(); renderList(); renderHistory();
+}
+
+/* ---------- filtering ---------- */
+function recentNames() {
+  const cutoff = Date.now() - AVOID_DAYS * 864e5;
+  return new Set(st.history.filter(h => new Date(h.date).getTime() >= cutoff).map(h => h.name));
+}
+function why(p) { // reason a place is filtered out, or '' if it's in
+  if (st.cuisines.size && !st.cuisines.has(p.cuisine)) return 'cuisine';
+  if (p.price > st.maxPrice) return 'price';
+  if (st.maxWalk && p.walk > st.maxWalk) return 'walk';
+  if ([...st.tags].some(t => !p.tags.includes(t))) return 'tags';
+  if (st.skipped.has(p.name)) return 'not today';
+  if (st.avoidRecent && recentNames().has(p.name)) return 'had it recently';
+  return '';
+}
+const candidates = () => places.filter(p => !why(p));
+const $$$ = n => '$'.repeat(n);
+
+/* ---------- rendering ---------- */
+function renderFilters() {
+  const cuis = [...new Set(places.map(p => p.cuisine))].sort();
+  const tags = [...new Set(places.flatMap(p => p.tags))].sort();
+  const walks = places.map(p => p.walk).filter(Boolean), maxW = walks.length ? Math.max(...walks) : 0;
+  $('#filters').innerHTML = `
+    <div><span class="lbl">Cuisine</span><span class="chips">${cuis.map(c => `<button class="chip${st.cuisines.has(c) ? ' on' : ''}" data-cui="${esc(c)}">${esc(c)}</button>`).join('')}</span></div>
+    ${tags.length ? `<div><span class="lbl">Must be</span><span class="chips">${tags.map(t => `<button class="chip${st.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</span></div>` : ''}
+    <div><span class="lbl">Budget</span><span class="chips">${[1, 2, 3].map(n => `<button class="chip${st.maxPrice === n ? ' on' : ''}" data-price="${n}">${n < 3 ? 'up to ' : 'any '}${$$$(n)}</button>`).join('')}</span></div>
+    ${maxW ? `<div><span class="lbl">Walk</span><input type="range" id="walk" min="1" max="${maxW}" value="${st.maxWalk || maxW}"> <b id="walkV">${st.maxWalk >= maxW ? 'any' : '≤ ' + st.maxWalk + ' min'}</b></div>` : ''}
+    <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
+  $('#filters').querySelectorAll('[data-cui]').forEach(b => b.onclick = () => { toggle(st.cuisines, b.dataset.cui); });
+  $('#filters').querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { toggle(st.tags, b.dataset.tag); });
+  $('#filters').querySelectorAll('[data-price]').forEach(b => b.onclick = () => { st.maxPrice = +b.dataset.price; changed(); });
+  const w = $('#walk');
+  if (w) w.oninput = () => { st.maxWalk = +w.value; $('#walkV').textContent = st.maxWalk >= maxW ? 'any' : `≤ ${st.maxWalk} min`; persist(); renderList(); };
+  $('#avoid').onchange = e => { st.avoidRecent = e.target.checked; changed(); };
+}
+function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); changed(); }
+function changed() { persist(); renderFilters(); renderList(); }
+
+function renderList() {
+  const n = candidates().length;
+  $('#count').textContent = places.length ? `${n} of ${places.length} places fit${n ? '' : ': loosen the filters above'}` : '';
+  $('#list').innerHTML = places.map((p, i) => {
+    const out = why(p);
+    return `<div class="place${out ? ' out' : ''}${st.current === p ? ' picked' : ''}" data-i="${i}" title="${out ? 'Filtered out: ' + out : 'Click to choose this one'}">
+      <div class="top"><b>${esc(p.name)}</b><span class="price">${$$$(p.price)}</span></div>
+      <div class="meta">${esc(p.cuisine)}${p.walk ? ` · ${p.walk} min walk` : ''}${out ? ` · <span class="badge">${esc(out)}</span>` : ''}</div>
+      ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+  $('#list').querySelectorAll('.place').forEach(el => el.onclick = () => { if (!st.spinning) show(places[+el.dataset.i], true); });
+  $('#pick').disabled = !n || st.spinning;
+}
+function mapLink(p) { return p.map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`; }
+function show(p, landed) {
+  st.current = p;
+  const reel = $('#reel');
+  reel.textContent = p.name;
+  reel.classList.remove('spinning', 'landed');
+  if (landed) { void reel.offsetWidth; reel.classList.add('landed'); }
+  $('#q').textContent = 'Lunch go here:';
+  $('#details').innerHTML = `<div class="facts"><span class="fact">${esc(p.cuisine)}</span><span class="fact">${$$$(p.price)}</span>${p.walk ? `<span class="fact">🚶 ${p.walk} min</span>` : ''}${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
+    ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note"><a href="${esc(mapLink(p))}" target="_blank" rel="noopener">Open in Maps ↗</a></div>`;
+  $('#again').hidden = false; $('#eat').hidden = false;
+  $('#pick').textContent = 'Pick again';
+  renderList();
+}
+function renderHistory() {
+  const h = st.history.slice(-5).reverse();
+  $('#history').innerHTML = h.length
+    ? `Recently: ${h.map(x => `<b>${esc(x.name)}</b> <span>(${x.date === today() ? 'today' : esc(x.date)})</span>`).join(' · ')} <button id="clearH">Clear</button>`
+    : '';
+  const c = $('#clearH'); if (c) c.onclick = () => { st.history = []; persist(); renderHistory(); renderList(); };
+}
+
+/* ---------- the pick: a slot-machine reel that slows down, then lands ---------- */
+function weightedPick(list) {
+  // places not eaten for a while get a little more weight
+  const last = new Map(st.history.map(h => [h.name, new Date(h.date).getTime()]));
+  const w = list.map(p => { const t = last.get(p.name); return t ? Math.min(3, 1 + (Date.now() - t) / (14 * 864e5)) : 2; });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+function spin() {
+  const list = candidates();
+  if (!list.length || st.spinning) return;
+  const winner = weightedPick(list);
+  if (list.length === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) { show(winner, true); return; }
+  st.spinning = true; $('#pick').disabled = true; $('#again').disabled = true; $('#eat').disabled = true;
+  const reel = $('#reel'); reel.classList.add('spinning'); reel.classList.remove('landed');
+  $('#q').textContent = 'Thinking…';
+  const DURATION = 2200;
+  let start = null, nextAt = 0, k = Math.floor(Math.random() * list.length);
+  const tick = ts => {
+    if (start === null) start = ts;
+    const u = Math.min(1, (ts - start) / DURATION);
+    if (u >= 1) { st.spinning = false; $('#again').disabled = false; $('#eat').disabled = false; show(winner, true); return; }
+    if (ts >= nextAt) {                          // names flick past fast, then slow down (ease-out)
+      k = (k + 1) % list.length;
+      if (list[k] === winner && u < 0.85) k = (k + 1) % list.length;
+      reel.textContent = list[k].name;
+      nextAt = ts + 45 + 380 * u * u * u;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function notToday() {
+  if (!st.current || st.spinning) return;
+  st.skipped.add(st.current.name); persist();
+  if (candidates().length) spin();
+  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, or tomorrow is a new day.</div>'; st.current = null; $('#again').hidden = $('#eat').hidden = true; renderList(); }
+}
+function lockIn() {
+  if (!st.current || st.spinning) return;
+  st.history = st.history.filter(h => !(h.date === today()));   // one lunch per day
+  st.history.push({ name: st.current.name, date: today() });
+  persist(); renderHistory();
+  $('#q').textContent = 'Decided! Enjoy lunch at';
+  $('#again').hidden = $('#eat').hidden = true;
+  $('#pick').textContent = 'Pick again';
+}
+
+$('#pick').onclick = spin;
+$('#again').onclick = notToday;
+$('#eat').onclick = lockIn;
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); spin(); }
+  else if (e.key === 'n' || e.key === 'N') notToday();
+  else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') lockIn();
+});
+load();
+</script>
+</body>
+</html>

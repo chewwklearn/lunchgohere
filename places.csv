@@ -1,0 +1,13 @@
+# Lunch places for lunchgohere. Edit freely: one place per line.
+# Columns: name, cuisine, price (1 = cheap, 2 = mid, 3 = treat, or $/$$/$$$), walk_mins, tags (split with ;), notes, map (link; leave empty to search Google Maps by name)
+# Lines starting with # are ignored. Put commas inside "double quotes".
+# These are EXAMPLES: replace them with your real spots.
+name,cuisine,price,walk_mins,tags,notes,map
+Example Hawker Centre,Local,1,5,cheap;variety;outdoor,"Chicken rice, laksa, mixed rice",
+Example Noodle Bar,Japanese,2,8,aircon;quick,Ramen and udon,
+Example Salad Place,Healthy,2,6,vegetarian;aircon;light,Build your own bowl,
+Example Food Court,Local,1,3,aircon;variety;rainy day,Closest when it pours,
+Example Thai Kitchen,Thai,2,10,spicy;group,Good for team lunches,
+Example Indian Corner,Indian,1,7,vegetarian;spicy,Thali sets,
+Example Burger Joint,Western,3,12,treat;group,Friday treat,
+Example Dim Sum House,Chinese,2,9,group;aircon,Book ahead for big groups,
