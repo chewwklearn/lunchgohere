@@ -1,6 +1,6 @@
 # Every Monday, downloads fresh lists of places and saves them in data/ if anything changed:
 #   data/hawkers.json  hawker centres, from the National Environment Agency (data.gov.sg)
-#   data/places.json   coffee shops, food courts, cafés, malls and campus canteens, from OpenStreetMap
+#   data/places.json   coffee shops and food courts, malls and campuses (with the eateries inside), from OpenStreetMap
 # If one source is down, the other is still updated and the old file is kept. Run it by hand from the Actions tab.
 name: Refresh data
 
@@ -45,11 +45,11 @@ jobs:
           # only replace the file if the centres themselves changed (not just the date)
           if [ "$(jq -S .hawkers hawkers.new)" != "$(jq -S .hawkers data/hawkers.json 2>/dev/null)" ]; then mv hawkers.new data/hawkers.json; fi
 
-      - name: Coffee shops, cafés, malls and campus canteens (OpenStreetMap)
+      - name: Coffee shops, food courts, malls and campuses (OpenStreetMap)
         continue-on-error: true
         run: |
           set -uo pipefail
-          node -e "import('./tools/build-places.mjs').then(m => { require('fs').writeFileSync('food.q', m.FOOD_QUERY); require('fs').writeFileSync('campus.q', m.CAMPUS_QUERY); })"
+          node -e "import('./tools/build-places.mjs').then(m => { require('fs').writeFileSync('food.q', m.FOOD_QUERY); require('fs').writeFileSync('areas.q', m.AREAS_QUERY); })"
           fetch() { # query file, output file: tries each public server, a few rounds, backing off
             for round in 1 2 3; do
               for server in https://overpass-api.de/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.private.coffee/api/interpreter; do
@@ -62,8 +62,8 @@ jobs:
             done
             return 1
           }
-          fetch food.q food.json && fetch campus.q campus.json || { echo "::warning::OpenStreetMap servers were busy, so the old places list is kept"; exit 1; }
-          node tools/build-places.mjs food.json campus.json data/hawkers.json places.new || exit 1
+          fetch food.q food.json && fetch areas.q areas.json || { echo "::warning::OpenStreetMap servers were busy, so the old places list is kept"; exit 1; }
+          node tools/build-places.mjs food.json areas.json data/hawkers.json places.new || exit 1
           # only replace the file if the places changed (not just the date)
           if [ "$(jq -S .places places.new)" != "$(jq -S .places data/places.json 2>/dev/null)" ]; then mv places.new data/places.json; fi
 

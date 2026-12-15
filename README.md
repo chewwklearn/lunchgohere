@@ -6,22 +6,22 @@ Can't decide where to eat? Tell it where you are, press **Space**, and let it pi
 
 ## 📍 Near me
 
-Type a postal code, address or place (e.g. `238801` or `Tampines Hub`), or press **Use my location**. It lists food places nearby, nearest first:
+Type a postal code, address or place (e.g. `238801` or `Tampines Hub`), or press **Use my location**. It suggests **locations** to go to, nearest first, not individual shops:
 
-| Type | What's included | Where the list comes from |
+| Type | What a location is | Where the list comes from |
 | --- | --- | --- |
-| 🏮 Hawker centres | All open NEA hawker centres, with number of cooked-food stalls | [NEA via data.gov.sg](https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view) |
-| ☕ Coffee shops & food courts | Kopitiams, eating houses, food courts (Koufu, Kopitiam, Food Republic…) | OpenStreetMap |
-| 🛍️ Shopping malls | Malls, for their food courts and restaurants | OpenStreetMap |
-| 🎓 Schools (uni, poly, ITE) | Canteens and cafés inside university, polytechnic, ITE and arts school campuses | OpenStreetMap |
-| 🥐 Cafés | Cafés, coffee and bubble-tea places | OpenStreetMap |
+| 🏮 Hawker centres | Every open NEA hawker centre, with its number of cooked-food stalls | [NEA via data.gov.sg](https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view) |
+| ☕ Coffee shops & food courts | A kopitiam, eating house or food court on its own, e.g. at an HDB block | OpenStreetMap |
+| 🛍️ Shopping malls | A mall, listing the food courts and places to eat inside | OpenStreetMap |
+| 🎓 Schools (uni, poly, ITE) | A university, polytechnic, ITE or arts school campus with canteens, listing them | OpenStreetMap |
 
-Primary school, secondary school and junior college canteens aren't open to the public, so they're left out.
+Shops inside a mall or campus (cafés, food courts, stalls) are listed under it rather than suggested on their own. Primary school, secondary school and junior college canteens aren't open to the public, so they're left out.
 
-- **Getting there:** **🚶 Walk** shows places within **1 km**. **🚗 Drive** and **Either** show places within **4 km**. Times are rough estimates. Each pick has **Map** and **Directions** links.
-- **Must be:** halal, vegetarian, aircon, 24 hours or outdoor seating, where OpenStreetMap has that information.
+- **Getting there:** **🚶 Walk** shows places within **1 km**. **🚗 Drive** and **Either** show places within **4 km**. Times in the list are rough estimates.
+- **Map and directions:** once a place is picked, a map shows where you are, the place, and the walking or driving route, with turn-by-turn directions and the real travel time. Switch between 🚶 Walk and 🚗 Drive there, or press **Navigate in Google Maps** to be guided on your phone.
+- **Must be:** halal, vegetarian, aircon or 24 hours, where OpenStreetMap has that information.
 
-Typed addresses are looked up with [Nominatim](https://nominatim.org/) (OpenStreetMap's address search). **Use my location** stays on your device. Everything else runs in your browser from the files in [`data/`](data/).
+Typed addresses are looked up with [Nominatim](https://nominatim.org/) (OpenStreetMap's address search). To draw directions, your starting point and the place are sent to the [FOSSGIS route server](https://routing.openstreetmap.de/about.html). The map uses [Leaflet](https://leafletjs.com/) and OpenStreetMap tiles. Everything else runs in your browser from the files in [`data/`](data/).
 
 ### Keeping the lists fresh
 

@@ -102,6 +102,20 @@
   .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line2); border-top-color:var(--accent); border-radius:50%; animation:sp .8s linear infinite; vertical-align:-2px; margin-right:6px; }
   @keyframes sp { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { #reel.landed { animation:none; } }
+
+  /* map + directions */
+  .mapbox { display:grid; grid-template-columns:1.6fr 1fr; margin-top:14px; background:var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); }
+  .mapbox[hidden] { display:none; }
+  #map { height:400px; background:var(--sunk); z-index:0; }
+  .route { padding:16px 18px; max-height:400px; overflow:auto; font-size:14px; border-left:1px solid var(--line); }
+  .rhead { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+  .rsum { margin:10px 0; } .rsum b { font-size:22px; }
+  .steps { margin:0 0 14px; padding-left:22px; } .steps li { margin:5px 0; } .steps .muted { font-size:12px; }
+  .gm { display:inline-block; text-decoration:none; background:var(--text); color:#fff; border-radius:10px; padding:8px 14px; font-weight:600; }
+  .gm:hover { background:#000; }
+  .pin span { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; border:2px solid var(--accent); box-shadow:0 2px 6px rgba(0,0,0,.25); font-size:18px; }
+  .pin.me span { border-color:var(--drive); }
+  @media (max-width:760px) { .mapbox { grid-template-columns:1fr; } #map { height:300px; } .route { max-height:none; border-left:none; border-top:1px solid var(--line); } }
 </style>
 </head>
 <body>
@@ -118,7 +132,7 @@
       <button type="submit" class="primary">Find food</button>
       <button type="button" id="geoBtn" title="Use this device's location">◎ Use my location</button>
     </form>
-    <div id="where">Enter where you are, and I'll find hawker centres, coffee shops, shopping malls, school canteens and cafés nearby: within 1 km on foot or 4 km by car.</div>
+    <div id="where">Enter where you are, and I'll suggest a hawker centre, coffee shop, shopping mall or school campus to go to: within 1 km on foot or 4 km by car, with a map to get there.</div>
   </section>
 
   <div id="problem"></div>
@@ -134,6 +148,8 @@
     </div>
     <div class="hint">Press <kbd>Space</kbd> to pick · <kbd>N</kbd> for another · <kbd>Enter</kbd> to lock it in</div>
   </section>
+
+  <section class="mapbox" id="mapBox" hidden><div id="map"></div><div class="route" id="route"></div></section>
 
   <section class="filters" id="filters"></section>
   <div class="count" id="count"></div>
@@ -158,10 +174,10 @@ const TYPES = {
   hawker:     { icon: '🏮', label: 'Hawker centre',  plural: 'Hawker centres' },
   coffeeshop: { icon: '☕', label: 'Coffee shop',    plural: 'Coffee shops & food courts' },
   mall:       { icon: '🛍️', label: 'Shopping mall',  plural: 'Shopping malls' },
-  campus:     { icon: '🎓', label: 'School canteen', plural: 'Schools (uni, poly, ITE)' },
-  cafe:       { icon: '🥐', label: 'Café',           plural: 'Cafés' },
+  campus:     { icon: '🎓', label: 'School campus',  plural: 'Schools (uni, poly, ITE)' },
 };
-const typeIcon = label => { const t = Object.values(TYPES).find(t => t.label.toLowerCase() === String(label).toLowerCase() || t.plural.toLowerCase() === String(label).toLowerCase()); return t ? t.icon + ' ' : ''; };
+const EXTRA_ICONS = { 'café': '🥐', cafe: '🥐', restaurant: '🍽️', 'school canteen': '🎓' };   // for types in My list
+const typeIcon = label => { const l = String(label).toLowerCase(), t = Object.values(TYPES).find(t => t.label.toLowerCase() === l || t.plural.toLowerCase() === l); return t ? t.icon + ' ' : EXTRA_ICONS[l] ? EXTRA_ICONS[l] + ' ' : ''; };
 
 /* ---------- state ---------- */
 let saved = {};
@@ -260,7 +276,8 @@ async function loadNearby() {
   const all = [], problems = [];
   try {
     const j = await loadJSON(HAWKER_FILE);
-    all.push(...j.hawkers.map(h => ({ name: h.n, type: 'hawker', lat: h.lat, lon: h.lon, tags: [],
+    // NEA names look like "Tampines Street 11 Blk 137 (Tampines Round Market and Food Centre)": show the part in brackets
+    all.push(...j.hawkers.map(h => ({ name: (h.n.match(/\(([^()]+)\)\s*$/) || [, h.n])[1].replace(/ and /, ' & '), type: 'hawker', lat: h.lat, lon: h.lon, tags: [],
       notes: [h.s ? `${h.s} cooked-food stalls` : '', h.a].filter(Boolean).join(' · ') })));
   } catch (e) { problems.push(`the hawker centre list (${esc(e.message)})`); }
   try {
@@ -428,6 +445,7 @@ function mapLinks(p) {
 function resetStage() {
   $('#reel').textContent = '…'; $('#details').innerHTML = ''; $('#q').textContent = "Where's lunch today?";
   $('#again').hidden = $('#eat').hidden = true; $('#pick').textContent = 'Pick for me';
+  hideMap();
 }
 function show(p, landed) {
   st.current = p;
@@ -439,6 +457,7 @@ function show(p, landed) {
   $('#details').innerHTML = `<div class="facts"><span class="fact">${T ? T.icon + ' ' + T.label : typeIcon(p.typeLabel) + esc(p.typeLabel)}</span><span class="fact">${travel(p)}</span>${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
     ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note">${mapLinks(p)}</div>`;
   $('#again').hidden = false; $('#eat').hidden = false;
+  showMap(p);
   $('#pick').textContent = 'Pick again';
   renderList();
 }
@@ -453,8 +472,8 @@ const dated = f => cache[f] && cache[f].generated ? ` (updated ${esc(cache[f].ge
 function renderCredits() {
   $('#credits').innerHTML = st.source === 'near'
     ? `Hawker centres: <a href="https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view" target="_blank" rel="noopener">National Environment Agency</a> via data.gov.sg${dated(HAWKER_FILE)}.
-       Coffee shops, cafés, malls and campus canteens: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors${dated(PLACES_FILE)}, so a few may be missing or out of date.
-       Address search by <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>. Only a typed address is sent out (to Nominatim) to find it; "Use my location" stays on your device. Your last location is remembered in this browser only.
+       Coffee shops, food courts, malls and campuses: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors${dated(PLACES_FILE)}, so a few may be missing or out of date.
+       Address search by <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>. A typed address is sent to Nominatim to find it, and your starting point is sent to the FOSSGIS route server to draw directions; nothing else leaves your browser. Your last location is remembered in this browser only.
        Primary and secondary school canteens aren't open to the public, so only university, polytechnic and ITE campuses are included.
        Travel times are rough estimates.`
     : `Your own list, from <a href="${CSV_FILE}">${CSV_FILE}</a> beside this page.`;
@@ -512,6 +531,99 @@ function lockIn() {
   $('#pick').textContent = 'Pick again';
 }
 
+
+/* ---------- the map, with the route and directions to the pick ---------- */
+let leaflet = null, map = null, layers = null, routeSeq = 0;
+function loadLeaflet() {
+  if (leaflet) return leaflet;
+  leaflet = new Promise((ok, fail) => {
+    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+      integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=', crossOrigin: '' });
+    const js = Object.assign(document.createElement('script'), { src: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+      integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=', crossOrigin: '' });
+    js.onload = () => ok(window.L);
+    js.onerror = () => { leaflet = null; fail(new Error('the map library didn\'t load')); };
+    document.head.append(css, js);
+  });
+  return leaflet;
+}
+function hideMap() { $('#mapBox').hidden = true; routeSeq++; }
+async function showMap(p) {
+  if (p.lat == null || !st.where) { hideMap(); return; }
+  $('#mapBox').hidden = false;
+  $('#route').innerHTML = '<span class="spin"></span>Loading the map…';
+  try { await loadLeaflet(); }
+  catch (e) { $('#route').innerHTML = `Couldn't load the map (${esc(e.message)}). <div class="note">${mapLinks(p)}</div>`; return; }
+  if (st.current !== p) return;
+  if (!map) {
+    map = L.map('map', { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · route by <a href="https://routing.openstreetmap.de/about.html">FOSSGIS OSRM</a>' }).addTo(map);
+    layers = L.layerGroup().addTo(map);
+  }
+  map.invalidateSize();
+  drawRoute(p, p.how);
+}
+const pin = (emoji, cls) => L.divIcon({ className: 'pin ' + cls, html: `<span>${emoji}</span>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+async function drawRoute(p, mode) {
+  const seq = ++routeSeq, o = st.where;
+  layers.clearLayers();
+  L.marker([o.lat, o.lon], { icon: pin('🧍', 'me'), title: 'You are here' }).addTo(layers);
+  L.marker([p.lat, p.lon], { icon: pin(TYPES[p.type] ? TYPES[p.type].icon : '🍽️', 'dest'), title: p.name }).addTo(layers)
+    .bindTooltip(esc(p.name), { direction: 'top', offset: [0, -16], permanent: true });
+  map.fitBounds([[o.lat, o.lon], [p.lat, p.lon]], { padding: [50, 50], maxZoom: 17 });
+  renderRoute(p, mode, null, true);
+  try {
+    const profile = mode === 'walk' ? 'routed-foot/route/v1/foot' : 'routed-car/route/v1/driving';
+    const res = await fetch(`https://routing.openstreetmap.de/${profile}/${o.lon.toFixed(6)},${o.lat.toFixed(6)};${p.lon.toFixed(6)},${p.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true`);
+    const j = await res.json();
+    if (seq !== routeSeq) return;
+    if (!res.ok || j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error(j.message || res.status);
+    const r = j.routes[0];
+    const line = L.geoJSON(r.geometry, { style: mode === 'walk'
+      ? { color: '#2f8f5b', weight: 6, opacity: .9, dashArray: '1 11', lineCap: 'round' }
+      : { color: '#3b6fb6', weight: 6, opacity: .85 } }).addTo(layers);
+    map.fitBounds(line.getBounds().extend([o.lat, o.lon]).extend([p.lat, p.lon]), { padding: [40, 40], maxZoom: 17 });
+    renderRoute(p, mode, r);
+  } catch (e) {
+    if (seq !== routeSeq) return;
+    L.polyline([[o.lat, o.lon], [p.lat, p.lon]], { color: '#a39886', weight: 3, dashArray: '6 8' }).addTo(layers);
+    renderRoute(p, mode, null, false);
+  }
+}
+const compass = deg => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(((deg || 0) % 360) / 45) % 8];
+function stepText(s, last, destName) {
+  const m = s.maneuver, name = s.name ? `<b>${esc(s.name)}</b>` : '', onto = name ? ` onto ${name}` : '';
+  const dir = (m.modifier || '').replace('uturn', 'U-turn');
+  let t;
+  switch (m.type) {
+    case 'depart': t = `Head ${compass(m.bearing_after)}${name ? ' on ' + name : ''}`; break;
+    case 'arrive': return `Arrive at <b>${esc(destName)}</b>${/left|right/.test(dir) ? ` (on your ${dir.replace('slight ', '')})` : ''}`;
+    case 'turn': case 'end of road': t = dir === 'straight' ? `Go straight${name ? ' on ' + name : ''}` : dir === 'U-turn' ? `Make a U-turn${onto}` : `Turn ${dir}${onto}`; break;
+    case 'fork': t = `Keep ${dir.replace('slight ', '')} at the fork${onto}`; break;
+    case 'merge': t = `Merge${onto}`; break;
+    case 'on ramp': t = `Take the ramp${onto}`; break;
+    case 'off ramp': t = `Take the exit${onto}`; break;
+    case 'roundabout': case 'rotary': t = `At the roundabout, take ${m.exit ? 'exit ' + m.exit : 'the exit'}${onto}`; break;
+    default: t = name ? `Continue on ${name}` : 'Continue';
+  }
+  return t + (s.distance >= 10 ? ` <span class="muted">· ${fmtDist(s.distance)}</span>` : '');
+}
+function renderRoute(p, mode, r, loading) {
+  const o = st.where;
+  const gm = `https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${p.lat},${p.lon}&travelmode=${mode === 'walk' ? 'walking' : 'driving'}`;
+  const btn = (m, label) => `<button class="chip${mode === m ? ' on' : ''}" data-rmode="${m}">${label}</button>`;
+  let body;
+  if (r) {
+    const steps = r.legs[0].steps;
+    body = `<div class="rsum"><b>${Math.max(1, Math.round(r.duration / 60))} min</b> ${mode === 'walk' ? 'walk' : 'drive'} · ${fmtDist(r.distance)}${mode === 'drive' ? ' <span class="muted">(without traffic)</span>' : ''}</div>
+      <ol class="steps">${steps.map((s, i) => stepText(s, i === steps.length - 1, p.name)).map(x => `<li>${x}</li>`).join('')}</ol>`;
+  } else if (loading) body = '<div class="rsum"><span class="spin"></span>Finding the way…</div>';
+  else body = '<div class="rsum">Couldn\'t get directions right now. The dashed line shows which way it is; Google Maps can guide you.</div>';
+  $('#route').innerHTML = `<div class="rhead"><b>Getting there</b><span class="chips">${btn('walk', '🚶 Walk')}${btn('drive', '🚗 Drive')}</span></div>${body}
+    <a class="gm" href="${esc(gm)}" target="_blank" rel="noopener">Navigate in Google Maps ↗</a>`;
+  $('#route').querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => drawRoute(p, b.dataset.rmode));
+}
 /* ---------- switching tabs ---------- */
 async function setSource(s) {
   st.source = s; persist();
@@ -520,6 +632,7 @@ async function setSource(s) {
   $('#problem').innerHTML = '';
   st.current = null; resetStage(); st.shown = 60;
   if (s === 'mine') await loadMine();
+  else if (st.where && !st.data.near.length && !st.loading) { loadNearby(); return; }
   renderFilters(); renderList(); renderCredits();
 }
 
@@ -538,7 +651,7 @@ document.addEventListener('keydown', e => {
 });
 
 renderHistory();
-setSource(st.source).then(() => { if (st.source === 'near' && st.where) loadNearby(); });
+setSource(st.source);   // loads nearby places too, if a location was saved
 </script>
 </body>
 </html>
