@@ -1,18 +1,42 @@
 # Lunch go here?
 
-Can't decide where to eat? Press **Space** and let it pick.
+Can't decide where to eat? Tell it where you are, press **Space**, and let it pick.
 
 **Use it:** https://chewwklearn.github.io/lunchgohere/
 
-## Your lunch list
+## 📍 Near me
 
-All the places live in [`places.csv`](places.csv), next to `index.html`. To change them, edit that file: on GitHub click it, then the ✏️ pencil, then **Commit changes**. You can also open it in Excel. The site picks up changes within a minute or two.
+Type a postal code, address or place (e.g. `238801` or `Tampines Hub`), or press **Use my location**. It lists food places nearby, nearest first:
+
+| Type | What's included | Where the list comes from |
+| --- | --- | --- |
+| 🏮 Hawker centres | All open NEA hawker centres, with number of cooked-food stalls | [NEA via data.gov.sg](https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view) |
+| ☕ Coffee shops & food courts | Kopitiams, eating houses, food courts (Koufu, Kopitiam, Food Republic…) | OpenStreetMap |
+| 🛍️ Shopping malls | Malls, for their food courts and restaurants | OpenStreetMap |
+| 🎓 Schools (uni, poly, ITE) | Canteens and cafés inside university, polytechnic, ITE and arts school campuses | OpenStreetMap |
+| 🥐 Cafés | Cafés, coffee and bubble-tea places | OpenStreetMap |
+
+Primary school, secondary school and junior college canteens aren't open to the public, so they're left out.
+
+- **Getting there:** **🚶 Walk** shows places within **1 km**. **🚗 Drive** and **Either** show places within **4 km**. Times are rough estimates. Each pick has **Map** and **Directions** links.
+- **Must be:** halal, vegetarian, aircon, 24 hours or outdoor seating, where OpenStreetMap has that information.
+
+Typed addresses are looked up with [Nominatim](https://nominatim.org/) (OpenStreetMap's address search). **Use my location** stays on your device. Everything else runs in your browser from the files in [`data/`](data/).
+
+### Keeping the lists fresh
+
+The **Refresh data** workflow ([`.github/workflows/refresh-data.yml`](.github/workflows/refresh-data.yml)) runs every Monday. It downloads the latest hawker centres from NEA and places from OpenStreetMap, rebuilds `data/hawkers.json` and `data/places.json` with [`tools/build-places.mjs`](tools/build-places.mjs), commits them if anything changed, and republishes the site. To run it now: **Actions → Refresh data → Run workflow**. If a source is down, the old file is kept.
+
+OpenStreetMap is edited by volunteers, so a few places may be missing or out of date. You can [add or fix them on openstreetmap.org](https://www.openstreetmap.org/), and they'll appear after the next refresh.
+
+## ⭐ My list
+
+Your own favourites live in [`places.csv`](places.csv), next to `index.html`. To change them, edit that file: on GitHub click it, then the ✏️ pencil, then **Commit changes**. You can also open it in Excel.
 
 | Column | What to put | Example |
 | --- | --- | --- |
 | `name` | The place (required) | `Ah Seng Chicken Rice` |
-| `cuisine` | Used for the cuisine filter | `Local` |
-| `price` | `1` cheap, `2` mid, `3` treat (or `$`, `$$`, `$$$`) | `1` |
+| `type` | Used for the type filter | `Hawker centre`, `Coffee shop`, `Shopping mall`, `School canteen`, `Café`, `Restaurant` |
 | `how` | `walk` (walkable) or `drive` | `walk` |
 | `mins` | Minutes to get there, walking or driving | `5` |
 | `tags` | Anything, split with `;` | `vegetarian;aircon` |
@@ -23,14 +47,13 @@ Lines starting with `#` are ignored. If a value contains a comma, put it in "dou
 
 ## Using the picker
 
-- **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one.
+- **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one. Nearer places come up a bit more often.
 - **Nah, another one** (or **N**) skips that place for the rest of today and picks again.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
-- **Getting there:** choose **Either**, **🚶 Walk** or **🚗 Drive**. Every place in the list shows whether it's walkable or a drive, and how many minutes it takes.
-- **Filters:** cuisine, "must be" tags, budget and travel time. You can also click any place in the list to choose it yourself.
+- Click any place in the list to choose it yourself.
 
-Filters and history are saved in your own browser only.
+Your location, filters and history are saved in your own browser only.
 
 ## Opening it from your computer
 
-Browsers don't let a page opened straight from your disk read `places.csv` beside it. If you open `index.html` locally, it shows a button to pick the file instead. On GitHub Pages it just works.
+Browsers don't let a page opened straight from your disk read the files beside it, so open the GitHub Pages link instead. For **My list**, a locally opened page shows a button to pick `places.csv` yourself.

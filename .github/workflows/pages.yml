@@ -36,6 +36,12 @@ jobs:
           rows=$(grep -v '^[[:space:]]*#' places.csv | grep -v '^[[:space:]]*$' | tail -n +2 | wc -l)
           echo "Places in the list: $rows"
           [ "$rows" -gt 0 ] || { echo "::error file=places.csv::No places in the list"; exit 1; }
+          # the "Near me" data files must be valid and not empty
+          h=$(jq '.hawkers | length' data/hawkers.json) || { echo "::error file=data/hawkers.json::Not valid JSON"; exit 1; }
+          p=$(jq '.places | length' data/places.json) || { echo "::error file=data/places.json::Not valid JSON"; exit 1; }
+          echo "Hawker centres: $h · other places: $p"
+          [ "$h" -ge 100 ] || { echo "::error file=data/hawkers.json::Only $h hawker centres"; exit 1; }
+          [ "$p" -ge 500 ] || { echo "::error file=data/places.json::Only $p places"; exit 1; }
 
       - uses: actions/configure-pages@v6
 

@@ -1,13 +1,11 @@
-# Lunch places for lunchgohere. Edit freely: one place per line.
-# Columns: name, cuisine, price (1 = cheap, 2 = mid, 3 = treat, or $/$$/$$$), how (walk or drive), mins (minutes to get there), tags (split with ;), notes, map (link; leave empty to search Google Maps by name)
+# Your own lunch list for the "My list" tab of lunchgohere. Edit freely: one place per line.
+# Columns: name, type (e.g. Hawker centre, Coffee shop, Shopping mall, School canteen, Café, Restaurant), how (walk or drive), mins (minutes to get there), tags (split with ;), notes, map (link; leave empty to search Google Maps by name)
 # Lines starting with # are ignored. Put commas inside "double quotes".
 # These are EXAMPLES: replace them with your real spots.
-name,cuisine,price,how,mins,tags,notes,map
-Example Hawker Centre,Local,1,walk,5,cheap;variety;outdoor,"Chicken rice, laksa, mixed rice",
-Example Noodle Bar,Japanese,2,walk,8,aircon;quick,Ramen and udon,
-Example Salad Place,Healthy,2,walk,6,vegetarian;aircon;light,Build your own bowl,
-Example Food Court,Local,1,walk,3,aircon;variety;rainy day,Closest when it pours,
-Example Thai Kitchen,Thai,2,drive,10,spicy;group,Good for team lunches,
-Example Indian Corner,Indian,1,walk,7,vegetarian;spicy,Thali sets,
-Example Burger Joint,Western,3,drive,15,treat;group,Friday treat,
-Example Dim Sum House,Chinese,2,drive,12,group;aircon,Book ahead for big groups,
+name,type,how,mins,tags,notes,map
+Example Hawker Centre,Hawker centre,walk,5,variety;outdoor,"Chicken rice, laksa, mixed rice",
+Example Kopitiam,Coffee shop,walk,3,aircon;quick,Closest when it pours,
+Example Mall Food Court,Shopping mall,walk,8,aircon;variety,Basement food court,
+Example Poly Canteen,School canteen,drive,10,variety,Open to the public,
+Example Salad Café,Café,walk,6,vegetarian;aircon,Build your own bowl,
+Example Dim Sum House,Restaurant,drive,12,group;aircon,Book ahead for big groups,

@@ -9,53 +9,70 @@
   :root {
     --bg:#fbf7f1; --surface:#fff; --sunk:#f3eee6; --line:#ebe4d9; --line2:#dcd3c5;
     --text:#24201b; --muted:#73695d; --faint:#a39886;
-    --accent:#e4572e; --accent-dark:#c8431d; --accent-soft:#fdebe4; --ok:#2f8f5b;
+    --accent:#e4572e; --accent-dark:#c8431d; --accent-soft:#fdebe4; --ok:#2f8f5b; --drive:#3b6fb6;
     --shadow:0 1px 2px rgba(60,40,20,.05), 0 6px 18px rgba(60,40,20,.06);
   }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 60px; }
-  button, select { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line2); border-radius:10px; padding:8px 14px; cursor:pointer; }
+  .wrap { max-width:1000px; margin:0 auto; padding:26px 20px 60px; }
+  button, select, input[type=text], input[type=search] { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line2); border-radius:10px; padding:8px 14px; }
+  button { cursor:pointer; }
   button:hover:not(:disabled) { border-color:#c9bda9; background:#fffdfa; }
   button:disabled { opacity:.45; cursor:default; }
+  input:focus { outline:2px solid var(--accent-soft); border-color:#f0a58c; }
   a { color:var(--accent-dark); }
   .muted { color:var(--muted); }
 
-  header { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  header { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
   h1 { margin:0; font-size:28px; letter-spacing:-.01em; }
   h1 em { font-family:Georgia,"Times New Roman",serif; font-weight:500; color:var(--accent); }
-  #source { font-size:13px; }
+  .spacer { flex:1; }
+  .seg { display:inline-flex; background:var(--sunk); border-radius:12px; padding:3px; }
+  .seg button { border:none; background:transparent; border-radius:9px; padding:6px 14px; color:var(--muted); font-weight:600; }
+  .seg button.on { background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(60,40,20,.12); }
+
+  /* location */
+  .loc { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:14px; }
+  .loc form { display:flex; gap:8px; flex-wrap:wrap; }
+  .loc input { flex:1; min-width:220px; }
+  .loc .primary { background:var(--text); border-color:var(--text); color:#fff; font-weight:600; }
+  .loc .primary:hover:not(:disabled) { background:#000; }
+  #where { margin-top:8px; font-size:14px; color:var(--muted); min-height:21px; }
+  #where b { color:var(--text); }
+  #where select { padding:3px 8px; font-size:13px; margin-left:6px; max-width:100%; }
 
   /* the picker */
-  .stage { background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:30px 24px 26px; text-align:center; }
+  .stage { background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:26px 24px 22px; text-align:center; }
   .q { color:var(--muted); font-size:14px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
-  #reel { font-size:clamp(28px, 6vw, 46px); font-weight:700; letter-spacing:-.015em; min-height:1.3em; margin:10px 0 6px; transition:color .2s; }
+  #reel { font-size:clamp(26px, 5.5vw, 44px); font-weight:700; letter-spacing:-.015em; min-height:1.3em; margin:8px 0 6px; transition:color .2s; }
   #reel.spinning { color:var(--faint); }
   #reel.landed { animation:pop .45s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop { 0% { transform:scale(.85); } 100% { transform:scale(1); } }
-  #details { min-height:52px; color:var(--muted); }
+  #details { min-height:48px; color:var(--muted); }
   .facts { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:6px 0; }
   .fact { background:var(--sunk); border-radius:999px; padding:3px 11px; font-size:13px; color:var(--text); }
   .note { font-size:14px; margin-top:4px; }
-  .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .note a { margin:0 6px; }
+  .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
   .go { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; font-size:17px; padding:12px 26px; border-radius:12px; box-shadow:0 4px 14px rgba(228,87,46,.3); }
   .go:hover:not(:disabled) { background:var(--accent-dark); border-color:var(--accent-dark); }
   .hint { margin-top:10px; font-size:12px; color:var(--faint); }
   kbd { font:600 11px ui-monospace,Consolas,monospace; background:var(--surface); border:1px solid var(--line2); border-bottom-width:2px; border-radius:5px; padding:0 6px; color:var(--text); }
 
   /* filters */
-  .filters { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; margin:22px 2px 12px; }
+  .filters { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; margin:20px 2px 12px; }
   .filters .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:600; margin-right:6px; }
   .chips { display:inline-flex; gap:6px; flex-wrap:wrap; vertical-align:middle; }
   .chip { border-radius:999px; padding:4px 12px; font-size:13px; }
   .chip.on { background:var(--accent-soft); border-color:#f3b9a5; color:var(--accent-dark); font-weight:600; }
+  .chip small { color:var(--faint); font-weight:500; margin-left:2px; }
   input[type=range] { accent-color:var(--accent); vertical-align:middle; width:120px; }
   label.check { display:inline-flex; gap:6px; align-items:center; cursor:pointer; font-size:14px; }
   input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; }
 
   /* list */
   .count { font-size:13px; color:var(--muted); margin:0 2px 10px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
   .place { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow); cursor:pointer; transition:border-color .15s, transform .15s; }
   .place:hover { border-color:var(--line2); transform:translateY(-1px); }
   .place.picked { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
@@ -63,20 +80,27 @@
   .place .top { display:flex; gap:8px; align-items:baseline; }
   .place b { flex:1; }
   .place .price { color:var(--ok); font-weight:600; font-size:13px; }
+  .place .type { font-size:12px; color:var(--muted); }
   .place .meta { font-size:13px; color:var(--muted); margin-top:2px; }
+  .place .sub { font-size:12px; color:var(--faint); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .place .tags { margin-top:6px; display:flex; gap:4px; flex-wrap:wrap; }
   .place .tags span { font-size:11px; background:var(--sunk); border-radius:6px; padding:1px 7px; color:var(--muted); }
   .place .how { font-weight:600; }
   .place .how.walk { color:var(--ok); }
-  .place .how.drive { color:#3b6fb6; }
+  .place .how.drive { color:var(--drive); }
   .place .badge { font-size:11px; color:var(--accent-dark); font-weight:600; }
+  .more { grid-column:1/-1; justify-self:center; }
 
-  .history { margin-top:26px; font-size:13px; color:var(--muted); }
+  .history { margin-top:22px; font-size:13px; color:var(--muted); }
   .history b { color:var(--text); font-weight:600; }
   .history button { padding:2px 8px; font-size:12px; margin-left:6px; }
+  .credits { margin-top:26px; font-size:12px; color:var(--faint); line-height:1.6; }
+  .credits a { color:var(--muted); }
 
-  .problem { background:#fff4e5; border:1px solid #f1d3a6; border-radius:12px; padding:14px 16px; margin-bottom:16px; color:#7a4b10; }
+  .problem { background:#fff4e5; border:1px solid #f1d3a6; border-radius:12px; padding:12px 16px; margin-bottom:14px; color:#7a4b10; font-size:14px; }
   .problem code { background:#fff; padding:1px 5px; border-radius:4px; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line2); border-top-color:var(--accent); border-radius:50%; animation:sp .8s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes sp { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { #reel.landed { animation:none; } }
 </style>
 </head>
@@ -84,8 +108,18 @@
 <div class="wrap">
   <header>
     <h1>Lunch go <em>here</em>?</h1>
-    <span id="source" class="muted"></span>
+    <span class="spacer"></span>
+    <span class="seg"><button id="srcNear" class="on">📍 Near me</button><button id="srcMine">⭐ My list</button></span>
   </header>
+
+  <section class="loc" id="loc">
+    <form id="locForm">
+      <input type="search" id="locInput" placeholder="Postal code, address or place, e.g. 238801 or Tampines Hub" autocomplete="off" aria-label="Your location">
+      <button type="submit" class="primary">Find food</button>
+      <button type="button" id="geoBtn" title="Use this device's location">◎ Use my location</button>
+    </form>
+    <div id="where">Enter where you are, and I'll find hawker centres, coffee shops, shopping malls, school canteens and cafés nearby: within 1 km on foot or 4 km by car.</div>
+  </section>
 
   <div id="problem"></div>
 
@@ -105,53 +139,160 @@
   <div class="count" id="count"></div>
   <section class="grid" id="list"></section>
   <section class="history" id="history"></section>
+  <section class="credits" id="credits"></section>
 </div>
 
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const DATA_FILE = 'places.csv';
-const AVOID_DAYS = 3;          // places eaten in the last N days are skipped (if the box is ticked)
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const today = () => new Date().toISOString().slice(0, 10);
 
-let places = [];
+const CSV_FILE = 'places.csv';
+const HAWKER_FILE = 'data/hawkers.json';
+const MAX_RADIUS_M = 4000;     // driving: up to 4 km
+const WALK_LIMIT_M = 1000;     // walking: up to 1 km
+const AVOID_DAYS = 3;          // places eaten in the last N days are skipped (if the box is ticked)
+const PLACES_FILE = 'data/places.json';   // coffee shops, cafés, malls and campus canteens (refreshed weekly)
+const TYPES = {
+  hawker:     { icon: '🏮', label: 'Hawker centre',  plural: 'Hawker centres' },
+  coffeeshop: { icon: '☕', label: 'Coffee shop',    plural: 'Coffee shops & food courts' },
+  mall:       { icon: '🛍️', label: 'Shopping mall',  plural: 'Shopping malls' },
+  campus:     { icon: '🎓', label: 'School canteen', plural: 'Schools (uni, poly, ITE)' },
+  cafe:       { icon: '🥐', label: 'Café',           plural: 'Cafés' },
+};
+const typeIcon = label => { const t = Object.values(TYPES).find(t => t.label.toLowerCase() === String(label).toLowerCase() || t.plural.toLowerCase() === String(label).toLowerCase()); return t ? t.icon + ' ' : ''; };
+
+/* ---------- state ---------- */
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('lunchgohere') || '{}'); } catch (e) {}
 const st = {
-  cuisines: new Set(saved.cuisines || []),
-  tags: new Set(saved.tags || []),
-  maxPrice: saved.maxPrice || 3,
-  mode: saved.mode || 'any',           // 'any' | 'walk' | 'drive'
-  maxMins: saved.maxMins || 0,         // 0 = no time limit
+  source: saved.source || 'near',
+  near: Object.assign({ types: [], tags: [], mode: 'any' }, saved.near),
+  mine: Object.assign({ types: [], tags: [], mode: 'any', maxMins: 0 }, saved.mine),
+  where: saved.where || null,           // { label, lat, lon }
   avoidRecent: saved.avoidRecent !== false,
-  history: saved.history || [],        // [{name, date}]
-  skipped: saved.skippedDate === today() ? new Set(saved.skipped || []) : new Set(), // "not today" list resets daily
-  current: null, spinning: false,
+  history: saved.history || [],          // [{ name, date }]
+  skipped: new Set(saved.skippedDate === today() ? saved.skipped || [] : []),
+  current: null, spinning: false, shown: 60,
+  data: { near: [], mine: [] }, loading: false,
 };
+const F = () => st[st.source];          // filters for the current tab
 function persist() {
   try {
     localStorage.setItem('lunchgohere', JSON.stringify({
-      cuisines: [...st.cuisines], tags: [...st.tags], maxPrice: st.maxPrice, mode: st.mode, maxMins: st.maxMins,
-      avoidRecent: st.avoidRecent, history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(),
+      source: st.source, near: st.near, mine: st.mine, where: st.where, avoidRecent: st.avoidRecent,
+      history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(),
     }));
   } catch (e) {}
 }
+const places = () => st.data[st.source];
 
-/* ---------- reading places.csv ---------- */
+/* ---------- geography ---------- */
+function metres(aLat, aLon, bLat, bLon) {
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (bLat - aLat) * r, dLon = (bLon - aLon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const walkMins = m => Math.max(1, Math.round(m * 1.3 / 80));        // streets aren't straight: +30%, 80 m a minute
+const driveMins = m => Math.max(3, Math.round(m * 1.4 / 400 + 4));  // ~24 km/h in town, plus parking
+const fmtDist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+
+/* ---------- finding where you are ---------- */
+function say(html) { $('#where').innerHTML = html; }
+async function geocode(q) {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=sg&addressdetails=0&q=${encodeURIComponent(q)}`;
+  const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+  if (!res.ok) throw new Error(`address search failed (${res.status})`);
+  return (await res.json()).map(r => ({ label: r.display_name.replace(/, Singapore$/, ''), lat: +r.lat, lon: +r.lon }));
+}
+async function searchLocation(q) {
+  q = q.trim(); if (!q) return;
+  say('<span class="spin"></span>Looking up that location…');
+  try {
+    const hits = await geocode(/^\d{6}$/.test(q) ? `Singapore ${q}` : q);
+    if (!hits.length) { say(`Couldn't find <b>${esc(q)}</b> in Singapore. Try a 6-digit postal code, a street, or a well-known place.`); return; }
+    useLocation({ label: hits[0].label, lat: hits[0].lat, lon: hits[0].lon, query: q }, hits);
+  } catch (e) { say(`Couldn't look that up right now (${esc(e.message)}). Check your internet connection and try again.`); }
+}
+function useMyLocation() {
+  if (!navigator.geolocation) { say('This browser can\'t share your location. Type a postal code instead.'); return; }
+  say('<span class="spin"></span>Asking your browser where you are…');
+  navigator.geolocation.getCurrentPosition(
+    pos => useLocation({ label: 'your current location', lat: pos.coords.latitude, lon: pos.coords.longitude }),
+    err => say(err.code === 1 ? 'Location access was blocked. Allow it in the browser, or type a postal code instead.' : 'Couldn\'t get your location. Type a postal code instead.'),
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+}
+async function useLocation(where, alternatives) {
+  st.where = { label: where.label, lat: where.lat, lon: where.lon };
+  st.alternatives = alternatives && alternatives.length > 1 ? alternatives : null;
+  if (where.query) $('#locInput').value = where.query;
+  persist();
+  st.current = null; resetStage();
+  await loadNearby();
+}
+function showWhere() {
+  if (!st.where) return;
+  const alt = st.alternatives
+    ? `<select id="altSel" aria-label="Did you mean">${st.alternatives.map((a, i) => `<option value="${i}"${a.label === st.where.label ? ' selected' : ''}>${esc(a.label.slice(0, 70))}</option>`).join('')}</select>`
+    : '';
+  const n = st.data.near.filter(p => st.near.mode !== 'walk' || p.dist <= WALK_LIMIT_M).length;
+  const km = st.near.mode === 'walk' ? '1 km (walking)' : st.near.mode === 'drive' ? '4 km (driving)' : '4 km';
+  const short = st.where.label.split(',').map(s => s.trim()).filter(s => s && !/^\d+[A-Za-z]?$/.test(s)).slice(0, 2).join(', ');
+  say(`${st.loading ? '<span class="spin"></span>' : '📍 '}Food within <b>${km}</b> of <b>${esc(short)}</b>${alt ? ' · not right?' + alt : ''}${!st.loading ? ` · ${n} places` : ' · searching…'}`);
+  const sel = $('#altSel');
+  if (sel) sel.onchange = () => { const a = st.alternatives[+sel.value]; useLocation({ label: a.label, lat: a.lat, lon: a.lon }, st.alternatives); };
+}
+
+/* ---------- loading places near you (from files beside this page) ---------- */
+const cache = {};
+async function loadJSON(file) {
+  if (cache[file]) return cache[file];
+  const res = await fetch(file, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${file} not found (${res.status})`);
+  return (cache[file] = await res.json());
+}
+async function loadNearby() {
+  if (!st.where) return;
+  const { lat, lon } = st.where;
+  st.loading = true; showWhere(); $('#problem').innerHTML = '';
+  const all = [], problems = [];
+  try {
+    const j = await loadJSON(HAWKER_FILE);
+    all.push(...j.hawkers.map(h => ({ name: h.n, type: 'hawker', lat: h.lat, lon: h.lon, tags: [],
+      notes: [h.s ? `${h.s} cooked-food stalls` : '', h.a].filter(Boolean).join(' · ') })));
+  } catch (e) { problems.push(`the hawker centre list (${esc(e.message)})`); }
+  try {
+    const j = await loadJSON(PLACES_FILE);
+    all.push(...j.places.map(p => ({ name: p.n, type: p.y, lat: p.lat, lon: p.lon, notes: p.s || '', tags: p.g || [] })));
+  } catch (e) { problems.push(`the coffee shop, café, mall and campus list (${esc(e.message)})`); }
+  if (problems.length) $('#problem').innerHTML = `<div class="problem">Couldn't load ${problems.join(' or ')}.</div>`;
+  st.loading = false;
+  setNear(all.filter(p => TYPES[p.type]), lat, lon);
+  renderCredits();
+}
+function setNear(list, lat, lon) {
+  st.data.near = list.map(p => {
+    const dist = metres(lat, lon, p.lat, p.lon);
+    const how = dist <= WALK_LIMIT_M ? 'walk' : 'drive';
+    return Object.assign({}, p, { dist, how, mins: how === 'walk' ? walkMins(dist) : driveMins(dist), typeLabel: TYPES[p.type].label });
+  }).filter(p => p.dist <= MAX_RADIUS_M).sort((a, b) => a.dist - b.dist);
+  st.shown = 60;
+  if (st.source === 'near') { renderFilters(); renderList(); }
+  showWhere();
+}
+
+/* ---------- my list (places.csv) ---------- */
 function parseCSV(text) {
   const rows = []; let row = [], field = '', q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (q) {
-      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
-      else field += c;
-    } else if (c === '"') q = true;
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
+    else if (c === '"') q = true;
     else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); rows.push(row); row = []; field = '';
-    } else field += c;
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+    else field += c;
   }
   if (field || row.length) { row.push(field); rows.push(row); }
   return rows.filter(r => r.some(x => x.trim()) && !r[0].trim().startsWith('#'));
@@ -161,17 +302,14 @@ function toPlaces(text) {
   if (!rows.length) return [];
   const head = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
   const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
-  const iName = col('name', 'place'), iCui = col('cuisine', 'type', 'category'), iPrice = col('price', 'cost'),
+  const iName = col('name', 'place'), iType = col('type', 'category', 'cuisine'),
         iHow = col('how', 'mode', 'travel', 'getting_there'), iMins = col('mins', 'minutes', 'time', 'travel_mins'),
         iWalk = col('walk_mins', 'walk', 'distance'), iDrive = col('drive_mins', 'drive'), iTags = col('tags'), iNotes = col('notes', 'note'), iMap = col('map', 'link', 'url');
   if (iName < 0) throw new Error('The first row must be the column names and include "name".');
   const get = (r, i) => (i >= 0 && r[i] !== undefined ? r[i].trim() : '');
   return rows.slice(1).map(r => {
-    const p = get(r, iPrice);
-    const price = /^\$+$/.test(p) ? p.length : Math.min(3, Math.max(1, parseInt(p, 10) || 2));
     return {
-      name: get(r, iName), cuisine: get(r, iCui) || 'Other', price,
-      // "how" says walk or drive; older lists with a walk_mins (or drive_mins) column still work
+      name: get(r, iName), typeLabel: get(r, iType) || 'Other', type: 'mine',
       how: /drive|car|grab|taxi/i.test(get(r, iHow)) || (!get(r, iHow) && !get(r, iWalk) && get(r, iDrive)) ? 'drive' : 'walk',
       mins: parseInt(get(r, iMins) || get(r, iWalk) || get(r, iDrive), 10) || 0,
       tags: get(r, iTags).split(/[;|]/).map(t => t.trim().toLowerCase()).filter(Boolean),
@@ -179,33 +317,22 @@ function toPlaces(text) {
     };
   }).filter(p => p.name);
 }
-async function load() {
+let mineLoaded = false;
+async function loadMine() {
+  if (mineLoaded) return;
   try {
-    const res = await fetch(DATA_FILE, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`${DATA_FILE} not found (${res.status})`);
-    setPlaces(toPlaces(await res.text()), DATA_FILE);
+    const res = await fetch(CSV_FILE, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${CSV_FILE} not found (${res.status})`);
+    st.data.mine = toPlaces(await res.text()); mineLoaded = true;
   } catch (e) {
-    const local = location.protocol === 'file:';
-    $('#problem').innerHTML = `<div class="problem"><b>Couldn't read <code>${DATA_FILE}</code>.</b> ${local
-      ? 'Browsers block a page opened straight from your disk from reading files beside it. It works on GitHub Pages, or you can pick the file here:'
-      : esc(e.message) + '. Pick the file to use it for now:'}
-      <input type="file" id="filePick" accept=".csv,text/csv,text/plain" style="margin-left:6px"></div>`;
+    $('#problem').innerHTML = `<div class="problem"><b>Couldn't read <code>${CSV_FILE}</code>.</b> ${location.protocol === 'file:'
+      ? 'A page opened straight from your disk can\'t read files beside it. It works on GitHub Pages, or pick the file here:'
+      : esc(e.message) + '. Pick the file to use it for now:'} <input type="file" id="filePick" accept=".csv,text/csv,text/plain"></div>`;
     $('#filePick').onchange = async ev => {
       const f = ev.target.files[0]; if (!f) return;
-      try { setPlaces(toPlaces(await f.text()), f.name); $('#problem').innerHTML = ''; }
-      catch (err) { alert(err.message); }
+      try { st.data.mine = toPlaces(await f.text()); mineLoaded = true; $('#problem').innerHTML = ''; renderFilters(); renderList(); } catch (err) { alert(err.message); }
     };
   }
-}
-function setPlaces(list, from) {
-  places = list;
-  if (st.maxMins >= maxMinsFor(st.mode)) st.maxMins = 0;
-  const cuis = new Set(places.map(p => p.cuisine)), tags = new Set(places.flatMap(p => p.tags));
-  st.cuisines = new Set([...st.cuisines].filter(c => cuis.has(c)));
-  st.tags = new Set([...st.tags].filter(t => tags.has(t)));
-  $('#source').textContent = `${places.length} places · from ${from}`;
-  $('#pick').disabled = !places.length;
-  renderFilters(); renderList(); renderHistory();
 }
 
 /* ---------- filtering ---------- */
@@ -214,73 +341,103 @@ function recentNames() {
   return new Set(st.history.filter(h => new Date(h.date).getTime() >= cutoff).map(h => h.name));
 }
 function why(p) { // reason a place is filtered out, or '' if it's in
-  if (st.cuisines.size && !st.cuisines.has(p.cuisine)) return 'cuisine';
-  if (p.price > st.maxPrice) return 'price';
-  if (st.mode !== 'any' && p.how !== st.mode) return st.mode === 'walk' ? 'needs a drive' : 'walking distance';
-  if (st.maxMins && p.mins > st.maxMins) return 'too far';
-  if ([...st.tags].some(t => !p.tags.includes(t))) return 'tags';
+  const f = F();
+  if (st.source === 'near') {
+    if (f.types.length && !f.types.includes(p.type)) return 'type';
+    if (f.mode === 'walk' && p.dist > WALK_LIMIT_M) return 'more than 1 km';
+    if (p.dist > MAX_RADIUS_M) return 'more than 4 km';
+  } else {
+    if (f.types.length && !f.types.includes(p.typeLabel)) return 'type';
+    if (f.mode !== 'any' && p.how !== f.mode) return f.mode === 'walk' ? 'needs a drive' : 'walking distance';
+    if (f.maxMins && p.mins > f.maxMins) return 'too far';
+  }
+  if (f.tags.some(t => !p.tags.includes(t))) return 'tags';
   if (st.skipped.has(p.name)) return 'not today';
   if (st.avoidRecent && recentNames().has(p.name)) return 'had it recently';
   return '';
 }
-const candidates = () => places.filter(p => !why(p));
-const $$$ = n => '$'.repeat(n);
-const HOW = { walk: { icon: '🚶', word: 'walk' }, drive: { icon: '🚗', word: 'drive' } };
-const travel = p => `${HOW[p.how].icon} ${p.mins ? `${p.mins} min ${HOW[p.how].word}` : (p.how === 'walk' ? 'Walkable' : 'Drive')}`;
-function maxMinsFor(mode) {
-  const m = places.filter(p => mode === 'any' || p.how === mode).map(p => p.mins).filter(Boolean);
-  return m.length ? Math.max(...m) : 0;
+const candidates = () => places().filter(p => !why(p));
+function travel(p) {
+  if (st.source === 'near' || p.dist != null)
+    return p.how === 'walk' ? `🚶 ${p.mins} min walk · ${fmtDist(p.dist)}` : `🚗 ~${p.mins} min drive · ${fmtDist(p.dist)}`;
+  return `${p.how === 'walk' ? '🚶' : '🚗'} ${p.mins ? `${p.mins} min ${p.how}` : p.how === 'walk' ? 'Walkable' : 'Drive'}`;
 }
+function toggleIn(arr, v) { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); }
 
 /* ---------- rendering ---------- */
 function renderFilters() {
-  const cuis = [...new Set(places.map(p => p.cuisine))].sort();
-  const tags = [...new Set(places.flatMap(p => p.tags))].sort();
-  const maxW = maxMinsFor(st.mode);
-  const hasDrive = places.some(p => p.how === 'drive'), hasWalk = places.some(p => p.how === 'walk');
-  const modeChip = (m, label) => `<button class="chip${st.mode === m ? ' on' : ''}" data-mode="${m}">${label}</button>`;
-  $('#filters').innerHTML = `
-    <div><span class="lbl">Cuisine</span><span class="chips">${cuis.map(c => `<button class="chip${st.cuisines.has(c) ? ' on' : ''}" data-cui="${esc(c)}">${esc(c)}</button>`).join('')}</span></div>
-    ${tags.length ? `<div><span class="lbl">Must be</span><span class="chips">${tags.map(t => `<button class="chip${st.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</span></div>` : ''}
-    <div><span class="lbl">Budget</span><span class="chips">${[1, 2, 3].map(n => `<button class="chip${st.maxPrice === n ? ' on' : ''}" data-price="${n}">${n < 3 ? 'up to ' : 'any '}${$$$(n)}</button>`).join('')}</span></div>
-    ${hasDrive && hasWalk ? `<div><span class="lbl">Getting there</span><span class="chips">${modeChip('any', 'Either')}${modeChip('walk', '🚶 Walk')}${modeChip('drive', '🚗 Drive')}</span></div>` : ''}
-    ${maxW ? `<div><span class="lbl">${st.mode === 'drive' ? 'Drive' : st.mode === 'walk' ? 'Walk' : 'Time'}</span><input type="range" id="walk" min="1" max="${maxW}" value="${st.maxMins || maxW}"> <b id="walkV">${st.maxMins ? '≤ ' + st.maxMins + ' min' : 'any'}</b></div>` : ''}
-    <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
-  $('#filters').querySelectorAll('[data-cui]').forEach(b => b.onclick = () => { toggle(st.cuisines, b.dataset.cui); });
-  $('#filters').querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { toggle(st.tags, b.dataset.tag); });
-  $('#filters').querySelectorAll('[data-price]').forEach(b => b.onclick = () => { st.maxPrice = +b.dataset.price; changed(); });
-  const w = $('#walk');
-  if (w) w.oninput = () => { st.maxMins = +w.value >= maxW ? 0 : +w.value; $('#walkV').textContent = st.maxMins ? `≤ ${st.maxMins} min` : 'any'; persist(); renderList(); };
-  $('#filters').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { st.mode = b.dataset.mode; st.maxMins = 0; changed(); });
+  const f = F(), ps = places(), box = $('#filters');
+  if (!ps.length) { box.innerHTML = ''; return; }
+  const tags = [...new Set(ps.flatMap(p => p.tags))].sort();
+  const tagHtml = tags.length ? `<div><span class="lbl">Must be</span><span class="chips">${tags.map(t => `<button class="chip${f.tags.includes(t) ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</span></div>` : '';
+  const modeChip = (m, label) => `<button class="chip${f.mode === m ? ' on' : ''}" data-mode="${m}">${label}</button>`;
+  if (st.source === 'near') {
+    const counts = {}; ps.forEach(p => { counts[p.type] = (counts[p.type] || 0) + 1; });
+    box.innerHTML = `
+      <div><span class="lbl">Type</span><span class="chips">${Object.keys(TYPES).filter(k => counts[k]).map(k => `<button class="chip${f.types.includes(k) ? ' on' : ''}" data-type="${k}">${TYPES[k].icon} ${TYPES[k].plural} <small>${counts[k]}</small></button>`).join('')}</span></div>
+      <div><span class="lbl">Getting there</span><span class="chips">${modeChip('any', 'Either')}${modeChip('walk', '🚶 Walk · within 1 km')}${modeChip('drive', '🚗 Drive · within 4 km')}</span></div>
+      ${tagHtml}
+      <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
+    box.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { toggleIn(f.types, b.dataset.type); changed(); });
+  } else {
+    const counts = {}; ps.forEach(p => { counts[p.typeLabel] = (counts[p.typeLabel] || 0) + 1; });
+    const m = ps.filter(p => f.mode === 'any' || p.how === f.mode).map(p => p.mins).filter(Boolean), maxW = m.length ? Math.max(...m) : 0;
+    const hasBoth = ps.some(p => p.how === 'drive') && ps.some(p => p.how === 'walk');
+    box.innerHTML = `
+      <div><span class="lbl">Type</span><span class="chips">${Object.keys(counts).sort().map(c => `<button class="chip${f.types.includes(c) ? ' on' : ''}" data-mtype="${esc(c)}">${typeIcon(c)}${esc(c)} <small>${counts[c]}</small></button>`).join('')}</span></div>
+      ${tagHtml}
+      ${hasBoth ? `<div><span class="lbl">Getting there</span><span class="chips">${modeChip('any', 'Either')}${modeChip('walk', '🚶 Walk')}${modeChip('drive', '🚗 Drive')}</span></div>` : ''}
+      ${maxW ? `<div><span class="lbl">Time</span><input type="range" id="mins" min="1" max="${maxW}" value="${f.maxMins || maxW}"> <b id="minsV">${f.maxMins ? '≤ ' + f.maxMins + ' min' : 'any'}</b></div>` : ''}
+      <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
+    box.querySelectorAll('[data-mtype]').forEach(b => b.onclick = () => { toggleIn(f.types, b.dataset.mtype); changed(); });
+    const w = $('#mins');
+    if (w) w.oninput = () => { f.maxMins = +w.value >= maxW ? 0 : +w.value; $('#minsV').textContent = f.maxMins ? `≤ ${f.maxMins} min` : 'any'; persist(); renderList(); };
+  }
+  box.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { toggleIn(f.tags, b.dataset.tag); changed(); });
+  box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { f.mode = b.dataset.mode; if (f.maxMins !== undefined) f.maxMins = 0; changed(); if (st.source === 'near') showWhere(); });
   $('#avoid').onchange = e => { st.avoidRecent = e.target.checked; changed(); };
 }
-function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); changed(); }
 function changed() { persist(); renderFilters(); renderList(); }
 
 function renderList() {
-  const n = candidates().length;
-  $('#count').textContent = places.length ? `${n} of ${places.length} places fit${n ? '' : ': loosen the filters above'}` : '';
-  $('#list').innerHTML = places.map((p, i) => {
-    const out = why(p);
+  const ps = places(), n = candidates().length;
+  if (st.source === 'near' && !st.where) { $('#count').textContent = ''; $('#list').innerHTML = ''; $('#pick').disabled = true; return; }
+  $('#count').textContent = ps.length ? `${n} of ${ps.length} places fit${n ? (st.source === 'near' ? ' · nearest first' : '') : ': loosen the filters above'}` : (st.loading ? '' : 'No places found.');
+  const shown = ps.slice(0, st.shown);
+  $('#list').innerHTML = shown.map((p, i) => {
+    const out = why(p), T = TYPES[p.type];
     return `<div class="place${out ? ' out' : ''}${st.current === p ? ' picked' : ''}" data-i="${i}" title="${out ? 'Filtered out: ' + out : 'Click to choose this one'}">
-      <div class="top"><b>${esc(p.name)}</b><span class="price">${$$$(p.price)}</span></div>
-      <div class="meta"><span class="how ${p.how}">${travel(p)}</span> · ${esc(p.cuisine)}${out ? ` · <span class="badge">${esc(out)}</span>` : ''}</div>
+      <div class="top"><b>${esc(p.name)}</b><span class="type">${T ? T.icon : typeIcon(p.typeLabel)}</span></div>
+      <div class="meta"><span class="how ${p.how}">${travel(p)}</span>${out ? ` · <span class="badge">${esc(out)}</span>` : ''}</div>
+      <div class="sub">${esc(p.typeLabel + (p.notes ? ' · ' + p.notes : ''))}</div>
       ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
     </div>`;
-  }).join('');
-  $('#list').querySelectorAll('.place').forEach(el => el.onclick = () => { if (!st.spinning) show(places[+el.dataset.i], true); });
+  }).join('') + (ps.length > shown.length ? `<button class="more" id="more">Show ${Math.min(60, ps.length - shown.length)} more</button>` : '');
+  $('#list').querySelectorAll('.place').forEach(el => el.onclick = () => { if (!st.spinning) show(shown[+el.dataset.i], true); });
+  const more = $('#more'); if (more) more.onclick = () => { st.shown += 60; renderList(); };
   $('#pick').disabled = !n || st.spinning;
 }
-function mapLink(p) { return p.map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`; }
+function mapLinks(p) {
+  if (p.lat != null) {
+    const dest = `${p.lat},${p.lon}`, o = st.where;
+    const dir = o ? `https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${dest}&travelmode=${p.how === 'walk' ? 'walking' : 'driving'}` : null;
+    return `<a href="https://www.google.com/maps/search/?api=1&query=${dest}" target="_blank" rel="noopener">Map ↗</a>${dir ? `<a href="${esc(dir)}" target="_blank" rel="noopener">Directions ↗</a>` : ''}`;
+  }
+  return `<a href="${esc(p.map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`)}" target="_blank" rel="noopener">Open in Maps ↗</a>`;
+}
+function resetStage() {
+  $('#reel').textContent = '…'; $('#details').innerHTML = ''; $('#q').textContent = "Where's lunch today?";
+  $('#again').hidden = $('#eat').hidden = true; $('#pick').textContent = 'Pick for me';
+}
 function show(p, landed) {
   st.current = p;
-  const reel = $('#reel');
+  const reel = $('#reel'), T = TYPES[p.type];
   reel.textContent = p.name;
   reel.classList.remove('spinning', 'landed');
   if (landed) { void reel.offsetWidth; reel.classList.add('landed'); }
   $('#q').textContent = 'Lunch go here:';
-  $('#details').innerHTML = `<div class="facts"><span class="fact">${esc(p.cuisine)}</span><span class="fact">${$$$(p.price)}</span><span class="fact">${travel(p)}</span>${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
-    ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note"><a href="${esc(mapLink(p))}" target="_blank" rel="noopener">Open in Maps ↗</a></div>`;
+  $('#details').innerHTML = `<div class="facts"><span class="fact">${T ? T.icon + ' ' + T.label : typeIcon(p.typeLabel) + esc(p.typeLabel)}</span><span class="fact">${travel(p)}</span>${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
+    ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note">${mapLinks(p)}</div>`;
   $('#again').hidden = false; $('#eat').hidden = false;
   $('#pick').textContent = 'Pick again';
   renderList();
@@ -292,12 +449,25 @@ function renderHistory() {
     : '';
   const c = $('#clearH'); if (c) c.onclick = () => { st.history = []; persist(); renderHistory(); renderList(); };
 }
+const dated = f => cache[f] && cache[f].generated ? ` (updated ${esc(cache[f].generated.slice(0, 10))})` : '';
+function renderCredits() {
+  $('#credits').innerHTML = st.source === 'near'
+    ? `Hawker centres: <a href="https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view" target="_blank" rel="noopener">National Environment Agency</a> via data.gov.sg${dated(HAWKER_FILE)}.
+       Coffee shops, cafés, malls and campus canteens: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors${dated(PLACES_FILE)}, so a few may be missing or out of date.
+       Address search by <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>. Only a typed address is sent out (to Nominatim) to find it; "Use my location" stays on your device. Your last location is remembered in this browser only.
+       Primary and secondary school canteens aren't open to the public, so only university, polytechnic and ITE campuses are included.
+       Travel times are rough estimates.`
+    : `Your own list, from <a href="${CSV_FILE}">${CSV_FILE}</a> beside this page.`;
+}
 
 /* ---------- the pick: a slot-machine reel that slows down, then lands ---------- */
 function weightedPick(list) {
-  // places not eaten for a while get a little more weight
   const last = new Map(st.history.map(h => [h.name, new Date(h.date).getTime()]));
-  const w = list.map(p => { const t = last.get(p.name); return t ? Math.min(3, 1 + (Date.now() - t) / (14 * 864e5)) : 2; });
+  const w = list.map(p => {
+    let x = last.has(p.name) ? Math.min(3, 1 + (Date.now() - last.get(p.name)) / (14 * 864e5)) : 2;
+    if (p.dist != null) x *= 1.4 - 0.8 * Math.min(1, p.dist / MAX_RADIUS_M);   // nearer places a bit more likely
+    return x;
+  });
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
   return list[list.length - 1];
@@ -316,7 +486,7 @@ function spin() {
     if (start === null) start = ts;
     const u = Math.min(1, (ts - start) / DURATION);
     if (u >= 1) { st.spinning = false; $('#again').disabled = false; $('#eat').disabled = false; show(winner, true); return; }
-    if (ts >= nextAt) {                          // names flick past fast, then slow down (ease-out)
+    if (ts >= nextAt) {
       k = (k + 1) % list.length;
       if (list[k] === winner && u < 0.85) k = (k + 1) % list.length;
       reel.textContent = list[k].name;
@@ -330,11 +500,11 @@ function notToday() {
   if (!st.current || st.spinning) return;
   st.skipped.add(st.current.name); persist();
   if (candidates().length) spin();
-  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, or tomorrow is a new day.</div>'; st.current = null; $('#again').hidden = $('#eat').hidden = true; renderList(); }
+  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, widen the distance, or tomorrow is a new day.</div>'; st.current = null; $('#again').hidden = $('#eat').hidden = true; renderList(); }
 }
 function lockIn() {
   if (!st.current || st.spinning) return;
-  st.history = st.history.filter(h => !(h.date === today()));   // one lunch per day
+  st.history = st.history.filter(h => h.date !== today());   // one lunch per day
   st.history.push({ name: st.current.name, date: today() });
   persist(); renderHistory();
   $('#q').textContent = 'Decided! Enjoy lunch at';
@@ -342,16 +512,33 @@ function lockIn() {
   $('#pick').textContent = 'Pick again';
 }
 
+/* ---------- switching tabs ---------- */
+async function setSource(s) {
+  st.source = s; persist();
+  $('#srcNear').classList.toggle('on', s === 'near'); $('#srcMine').classList.toggle('on', s === 'mine');
+  $('#loc').hidden = s !== 'near';
+  $('#problem').innerHTML = '';
+  st.current = null; resetStage(); st.shown = 60;
+  if (s === 'mine') await loadMine();
+  renderFilters(); renderList(); renderCredits();
+}
+
+$('#locForm').onsubmit = e => { e.preventDefault(); searchLocation($('#locInput').value); };
+$('#geoBtn').onclick = useMyLocation;
+$('#srcNear').onclick = () => setSource('near');
+$('#srcMine').onclick = () => setSource('mine');
 $('#pick').onclick = spin;
 $('#again').onclick = notToday;
 $('#eat').onclick = lockIn;
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); spin(); }
   else if (e.key === 'n' || e.key === 'N') notToday();
   else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') lockIn();
 });
-load();
+
+renderHistory();
+setSource(st.source).then(() => { if (st.source === 'near' && st.where) loadNearby(); });
 </script>
 </body>
 </html>

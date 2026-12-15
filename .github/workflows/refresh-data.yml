@@ -1,0 +1,81 @@
+# Every Monday, downloads fresh lists of places and saves them in data/ if anything changed:
+#   data/hawkers.json  hawker centres, from the National Environment Agency (data.gov.sg)
+#   data/places.json   coffee shops, food courts, cafés, malls and campus canteens, from OpenStreetMap
+# If one source is down, the other is still updated and the old file is kept. Run it by hand from the Actions tab.
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "17 19 * * 0" # Mondays 03:17 Singapore time
+  workflow_dispatch:
+
+permissions:
+  contents: write # to commit the new data
+  actions: write  # to start the Pages deploy afterwards
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        # Node and jq come preinstalled on GitHub's Ubuntu runners
+
+      - name: Hawker centres (NEA)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          id=d_4a086da0a5553be1d89383cd90d07ecd
+          url=$(curl -fsS --retry 3 "https://api-open.data.gov.sg/v1/public/api/datasets/$id/poll-download" | jq -r '.data.url')
+          curl -fsS --retry 3 -o hawkers.geojson "$url"
+          jq -c --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{
+              generated: $now,
+              source: "National Environment Agency, Hawker Centres dataset (data.gov.sg)",
+              hawkers: [ .features[]
+                | select(.properties.STATUS | test("^(Existing|Interim)"))
+                | { n: .properties.NAME, a: .properties.ADDRESS_MYENV, s: .properties.NUMBER_OF_COOKED_FOOD_STALLS,
+                    lat: (.geometry.coordinates[1] * 1e6 | round / 1e6), lon: (.geometry.coordinates[0] * 1e6 | round / 1e6) } ]
+            }' hawkers.geojson > hawkers.new
+          n=$(jq '.hawkers | length' hawkers.new)
+          echo "Hawker centres: $n"
+          [ "$n" -ge 100 ] || { echo "::warning::Only $n hawker centres came back, so the old list is kept"; exit 1; }
+          # only replace the file if the centres themselves changed (not just the date)
+          if [ "$(jq -S .hawkers hawkers.new)" != "$(jq -S .hawkers data/hawkers.json 2>/dev/null)" ]; then mv hawkers.new data/hawkers.json; fi
+
+      - name: Coffee shops, cafés, malls and campus canteens (OpenStreetMap)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          node -e "import('./tools/build-places.mjs').then(m => { require('fs').writeFileSync('food.q', m.FOOD_QUERY); require('fs').writeFileSync('campus.q', m.CAMPUS_QUERY); })"
+          fetch() { # query file, output file: tries each public server, a few rounds, backing off
+            for round in 1 2 3; do
+              for server in https://overpass-api.de/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.private.coffee/api/interpreter; do
+                code=$(curl -s -m 240 -A "lunchgohere-data-refresh (github.com/${{ github.repository }})" \
+                  -o "$2" -w '%{http_code}' --data-urlencode "data@$1" "$server")
+                if [ "$code" = 200 ] && jq -e '.elements | length > 0' "$2" > /dev/null 2>&1; then echo "$1: OK from $server"; return 0; fi
+                echo "$1: $server answered $code"
+              done
+              sleep $((round * 60))
+            done
+            return 1
+          }
+          fetch food.q food.json && fetch campus.q campus.json || { echo "::warning::OpenStreetMap servers were busy, so the old places list is kept"; exit 1; }
+          node tools/build-places.mjs food.json campus.json data/hawkers.json places.new || exit 1
+          # only replace the file if the places changed (not just the date)
+          if [ "$(jq -S .places places.new)" != "$(jq -S .places data/places.json 2>/dev/null)" ]; then mv places.new data/places.json; fi
+
+      - name: Save and publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh place data"
+          git push
+          # pushes made by this workflow don't start other workflows on their own, so start the deploy
+          gh workflow run pages.yml --ref main
