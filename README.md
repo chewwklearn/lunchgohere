@@ -37,7 +37,9 @@ OpenStreetMap is edited by volunteers, so a few places may be missing or out of 
 - **🚫 Never suggest** (or **H**) hides a place for good, e.g. one that turns out to be private. **Unhide all** (beside the place count) brings them back.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
 
-Your location, filters and history are saved in your own browser only.
+- **🌙 / ☀️** (top right) switches between dark and light mode. Until you press it, the page follows your device's setting.
+
+Your location, filters, history and theme are saved in your own browser only.
 
 ## Opening it from your computer
 

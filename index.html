@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lunch go here?</title>
 <meta name="theme-color" content="#faf7f3">
+<script>   /* set the theme before the page draws, so it doesn't flash */
+  (function () { var t = null; try { t = localStorage.getItem('lunchgohere-theme'); } catch (e) {}
+    if (t) document.documentElement.dataset.theme = t;
+    var dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark); })();
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
 <style>
   :root {
@@ -16,14 +22,17 @@
     --r:22px; --r-sm:14px;
     --shadow:0 1px 2px rgba(40,20,5,.04), 0 12px 32px -12px rgba(60,30,10,.16);
     --shadow-lg:0 2px 4px rgba(40,20,5,.04), 0 24px 48px -16px rgba(90,40,10,.22);
+    --glow1:#ffe3d3; --glow2:#fff1c9; --stage-top:#fff1ea; --ink:#1f1812; --ink-fg:#fff; --ink-hover:#000; --pin-bg:#fff;
+    --open-bg:#e4f4ea; --open-fg:#17653c; --closed-bg:#fde6e2; --closed-fg:#a12a1b; --warn-bg:#fff6e8; --warn-line:#f3d6a8; --warn-fg:#7a4b10;
+    color-scheme:light;
   }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body {
     margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,sans-serif; color:var(--text);
     background:
-      radial-gradient(900px 500px at 0% -10%, #ffe3d3 0%, transparent 60%),
-      radial-gradient(800px 500px at 100% -20%, #fff1c9 0%, transparent 55%),
+      radial-gradient(900px 500px at 0% -10%, var(--glow1) 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% -20%, var(--glow2) 0%, transparent 55%),
       var(--bg);
     background-attachment:fixed; min-height:100vh;
   }
@@ -70,7 +79,7 @@
 
   /* the picker */
   .stage { position:relative; overflow:hidden; padding:34px 28px 26px; text-align:center; box-shadow:var(--shadow-lg); }
-  .stage::before { content:""; position:absolute; inset:0 0 auto 0; height:180px; background:linear-gradient(180deg, #fff1ea 0%, rgba(255,241,234,0) 100%); pointer-events:none; }
+  .stage::before { content:""; position:absolute; inset:0 0 auto 0; height:180px; background:linear-gradient(180deg, var(--stage-top) 0%, transparent 100%); pointer-events:none; }
   .stage > * { position:relative; }
   .q { display:inline-flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent-dark); font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:6px 12px; border-radius:999px; }
   #reel { font-size:clamp(30px, 5vw, 52px); font-weight:800; letter-spacing:-.035em; line-height:1.1; min-height:1.2em; margin:16px 0 10px; transition:color .2s, filter .2s; overflow-wrap:anywhere; }
@@ -81,7 +90,7 @@
   #details { min-height:44px; color:var(--muted); }
   .facts { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
   .fact { background:var(--soft); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:500; color:var(--text); }
-  .fact.open-open { background:#e4f4ea; color:#17653c; } .fact.open-closed { background:#fde6e2; color:#a12a1b; }
+  .fact.open-open { background:var(--open-bg); color:var(--open-fg); } .fact.open-closed { background:var(--closed-bg); color:var(--closed-fg); }
   .note { font-size:14px; margin-top:6px; }
   .note a { margin:0 6px; font-weight:600; text-decoration:none; } .note a:hover { text-decoration:underline; }
   .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
@@ -101,8 +110,8 @@
   .chips { display:flex; gap:6px; flex-wrap:wrap; }
   .chip { border:1px solid transparent; background:var(--soft); border-radius:999px; padding:7px 13px; font-size:13.5px; font-weight:500; }
   .chip:hover:not(:disabled) { background:var(--soft2); border-color:transparent; }
-  .chip.on { background:var(--text); color:#fff; }
-  .chip.on:hover:not(:disabled) { background:#000; }
+  .chip.on { background:var(--ink); color:var(--ink-fg); }
+  .chip.on:hover:not(:disabled) { background:var(--ink-hover); }
   .chip small { opacity:.55; font-weight:500; margin-left:3px; }
   label.check { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:14px; }
   input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; margin:0; }
@@ -115,8 +124,8 @@
   #never { color:var(--text); }
   .credits { margin-top:36px; padding-top:20px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); line-height:1.7; }
   .credits a { color:var(--muted); }
-  .problem { background:#fff6e8; border:1px solid #f3d6a8; border-radius:var(--r-sm); padding:12px 16px; color:#7a4b10; font-size:14px; }
-  .problem code { background:#fff; padding:1px 5px; border-radius:4px; }
+  .problem { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:var(--r-sm); padding:12px 16px; color:var(--warn-fg); font-size:14px; }
+  .problem code { background:var(--surface); padding:1px 5px; border-radius:4px; }
   .problem:empty { display:none; }
   .problemBox:empty { display:none; }
   .filterCard:has(.filters:empty) { display:none; }
@@ -133,10 +142,39 @@
   .rhead button { border-radius:999px; padding:6px 12px; font-size:13px; }
   .rsum { margin:12px 0; } .rsum b { font-size:26px; font-weight:800; letter-spacing:-.03em; }
   .steps { margin:0 0 16px; padding-left:22px; } .steps li { margin:6px 0; } .steps .muted { font-size:12px; }
-  .gm { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; background:var(--text); color:#fff; border-radius:999px; padding:10px 18px; font-weight:600; }
-  .gm:hover { background:#000; }
-  .pin span { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#fff; border:2.5px solid var(--accent); box-shadow:0 4px 10px rgba(0,0,0,.25); font-size:18px; }
+  .gm { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; background:var(--ink); color:var(--ink-fg); border-radius:999px; padding:10px 18px; font-weight:600; }
+  .gm:hover { background:var(--ink-hover); }
+  .pin span { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--pin-bg); border:2.5px solid var(--accent); box-shadow:0 4px 10px rgba(0,0,0,.25); font-size:18px; }
   .pin.me span { border-color:var(--drive); }
+
+  /* ---------- dark mode: follows the device, unless the 🌙/☀️ button chose ---------- */
+  :root[data-theme=dark] {
+    --bg:#14100d; --surface:#1e1814; --soft:#2a221c; --soft2:#362c25; --line:rgba(255,235,215,.08); --line2:rgba(255,235,215,.15);
+    --text:#f5ede5; --muted:#b8a99b; --faint:#83766a;
+    --accent:#ff5b3f; --accent2:#ff9048; --accent-dark:#ff8266; --accent-soft:rgba(255,91,63,.15);
+    --ok:#4cc27e; --drive:#6ea6ec;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 32px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.3), 0 24px 48px -16px rgba(0,0,0,.7);
+    --glow1:rgba(255,91,63,.16); --glow2:rgba(255,176,60,.10); --stage-top:rgba(255,91,63,.10); --ink:#f5ede5; --ink-fg:#1a1410; --ink-hover:#fff; --pin-bg:#1e1814;
+    --open-bg:rgba(76,194,126,.16); --open-fg:#7ee0a6; --closed-bg:rgba(255,91,63,.16); --closed-fg:#ff9a85; --warn-bg:rgba(255,176,60,.12); --warn-line:rgba(255,176,60,.3); --warn-fg:#ffcf8a;
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+    --bg:#14100d; --surface:#1e1814; --soft:#2a221c; --soft2:#362c25; --line:rgba(255,235,215,.08); --line2:rgba(255,235,215,.15);
+    --text:#f5ede5; --muted:#b8a99b; --faint:#83766a;
+    --accent:#ff5b3f; --accent2:#ff9048; --accent-dark:#ff8266; --accent-soft:rgba(255,91,63,.15);
+    --ok:#4cc27e; --drive:#6ea6ec;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 32px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.3), 0 24px 48px -16px rgba(0,0,0,.7);
+    --glow1:rgba(255,91,63,.16); --glow2:rgba(255,176,60,.10); --stage-top:rgba(255,91,63,.10); --ink:#f5ede5; --ink-fg:#1a1410; --ink-hover:#fff; --pin-bg:#1e1814;
+    --open-bg:rgba(76,194,126,.16); --open-fg:#7ee0a6; --closed-bg:rgba(255,91,63,.16); --closed-fg:#ff9a85; --warn-bg:rgba(255,176,60,.12); --warn-line:rgba(255,176,60,.3); --warn-fg:#ffcf8a;
+    color-scheme:dark;
+  } }
+  :root.dark .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
+  :root.dark .leaflet-container { background:#1b1b1b; }
+  :root.dark .leaflet-bar a, :root.dark .leaflet-control-attribution, :root.dark .leaflet-tooltip { background:var(--surface); color:var(--text); border-color:var(--line2); }
+  :root.dark .leaflet-control-attribution a { color:var(--muted); }
+  #themeBtn { margin-left:auto; flex:none; width:44px; height:44px; padding:0; border-radius:999px; font-size:19px; display:grid; place-items:center; background:var(--surface); box-shadow:var(--shadow); }
 
   /* tablets and phones: one column, in the order you use it */
   @media (max-width:900px) {
@@ -172,6 +210,7 @@
       <h1>Lunch go <em>here</em>?</h1>
       <div class="tagline">Whole team says “anything lah”? Let me choose for everyone.</div>
     </div>
+    <button type="button" id="themeBtn" title="Dark mode" aria-label="Dark mode">🌙</button>
   </header>
 
   <div class="layout">
@@ -702,6 +741,25 @@ function start() {
 }
 
 $('#locForm').onsubmit = e => { e.preventDefault(); searchLocation($('#locInput').value); };
+/* ---------- dark mode ---------- */
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function getTheme() { try { return localStorage.getItem('lunchgohere-theme'); } catch (e) { return null; } }
+function applyTheme() {
+  const t = getTheme(), dark = t ? t === 'dark' : darkMQ.matches, root = document.documentElement;
+  if (t) root.dataset.theme = t; else delete root.dataset.theme;
+  root.classList.toggle('dark', dark);
+  const b = $('#themeBtn'); b.textContent = dark ? '☀️' : '🌙';
+  b.title = b.ariaLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#14100d' : '#faf7f3';
+}
+$('#themeBtn').onclick = () => {
+  const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+  try { localStorage.setItem('lunchgohere-theme', next); } catch (e) {}
+  applyTheme();
+};
+darkMQ.addEventListener('change', applyTheme);   // follows the device until the button is used
+applyTheme();
+
 $('#geoBtn').onclick = useMyLocation;
 // one button: picks, or once something is picked, skips it for today and picks another
 function pickOrNext() { if (st.current && !$('#eat').hidden) notToday(); else spin(); }
