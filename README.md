@@ -6,7 +6,7 @@ Can't decide where to eat? Tell it where you are, press **Space**, and let it pi
 
 ## 📍 Near me
 
-Type a postal code, address or place (e.g. `238801` or `Tampines Hub`), or press **Use my location**. It suggests **locations** to go to, nearest first, not individual shops:
+Enter your current location (a postal code, address or place, e.g. `238801` or `Tampines Hub`) and press **Enter**, or press **Use my location**. It suggests **locations** to go to, nearest first, not individual shops:
 
 | Type | What a location is | Where the list comes from |
 | --- | --- | --- |
@@ -51,7 +51,6 @@ Lines starting with `#` are ignored. If a value contains a comma, put it in "dou
 - **Nah, another one** (or **N**) skips that place for the rest of today and picks again.
 - **🚫 Never suggest** (or **H**) hides a place for good, e.g. one that turns out to be private. **Unhide all** (beside the place count) brings them back.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
-- Click any place in the list to choose it yourself.
 
 Your location, filters and history are saved in your own browser only.
 

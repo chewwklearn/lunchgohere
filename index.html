@@ -33,6 +33,7 @@
 
   /* location */
   .loc { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:14px; }
+  .loclbl { display:block; font-weight:600; margin:0 0 8px; }
   .loc form { display:flex; gap:8px; flex-wrap:wrap; }
   .loc input { flex:1; min-width:220px; }
   .loc .primary { background:var(--text); border-color:var(--text); color:#fff; font-weight:600; }
@@ -129,12 +130,12 @@
   </header>
 
   <section class="loc" id="loc">
+    <label for="locInput" class="loclbl">📍 Enter your current location, then press <kbd>Enter</kbd></label>
     <form id="locForm">
-      <input type="search" id="locInput" placeholder="Postal code, address or place, e.g. 238801 or Tampines Hub" autocomplete="off" aria-label="Your location">
-      <button type="submit" class="primary">Find food</button>
+      <input type="search" id="locInput" placeholder="Postal code, address or place, e.g. 238801 or Tampines Hub" autocomplete="off" enterkeyhint="search">
       <button type="button" id="geoBtn" title="Use this device's location">◎ Use my location</button>
     </form>
-    <div id="where">Enter where you are, and I'll suggest a hawker centre, coffee shop, shopping mall or school campus to go to: within 1 km on foot or 4 km by car, with a map to get there.</div>
+    <div id="where">I'll suggest a hawker centre, coffee shop, shopping mall or school campus to go to: within 1 km on foot or 4 km by car, with a map to get there.</div>
   </section>
 
   <div id="problem"></div>
@@ -156,7 +157,6 @@
 
   <section class="filters" id="filters"></section>
   <div class="count" id="count"></div>
-  <section class="grid" id="list"></section>
   <section class="history" id="history"></section>
   <section class="credits" id="credits"></section>
 </div>
@@ -421,25 +421,13 @@ function renderFilters() {
 }
 function changed() { persist(); renderFilters(); renderList(); }
 
-function renderList() {
+function renderList() {   // no place cards: just how many places fit, and the pick button
   const ps = places().filter(p => !st.hidden.has(p.name)), n = candidates().length;
   const nHidden = places().length - ps.length;
-  if (st.source === 'near' && !st.where) { $('#count').textContent = ''; $('#list').innerHTML = ''; $('#pick').disabled = true; return; }
-  $('#count').innerHTML = esc(ps.length ? `${n} of ${ps.length} places fit${n ? (st.source === 'near' ? ' · nearest first' : '') : ': loosen the filters above'}` : (st.loading ? '' : 'No places found.'))
+  if (st.source === 'near' && !st.where) { $('#count').textContent = ''; $('#pick').disabled = true; return; }
+  $('#count').innerHTML = esc(ps.length ? (n ? `${n} place${n > 1 ? 's' : ''} to choose from` : `None of the ${ps.length} places fit: loosen the filters above`) : (st.loading ? '' : 'No places found.'))
     + (nHidden ? ` · ${nHidden} hidden <button class="linkish" id="unhide">Unhide all</button>` : '');
   const uh = $('#unhide'); if (uh) uh.onclick = () => { st.hidden.clear(); persist(); renderList(); };
-  const shown = ps.slice(0, st.shown);
-  $('#list').innerHTML = shown.map((p, i) => {
-    const out = why(p), T = TYPES[p.type];
-    return `<div class="place${out ? ' out' : ''}${st.current === p ? ' picked' : ''}" data-i="${i}" title="${out ? 'Filtered out: ' + out : 'Click to choose this one'}">
-      <div class="top"><b>${esc(p.name)}</b><span class="type">${T ? T.icon : typeIcon(p.typeLabel)}</span></div>
-      <div class="meta"><span class="how ${p.how}">${travel(p)}</span>${out ? ` · <span class="badge">${esc(out)}</span>` : ''}</div>
-      <div class="sub">${esc(p.typeLabel + (p.notes ? ' · ' + p.notes : ''))}</div>
-      ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-    </div>`;
-  }).join('') + (ps.length > shown.length ? `<button class="more" id="more">Show ${Math.min(60, ps.length - shown.length)} more</button>` : '');
-  $('#list').querySelectorAll('.place').forEach(el => el.onclick = () => { if (!st.spinning) show(shown[+el.dataset.i], true); });
-  const more = $('#more'); if (more) more.onclick = () => { st.shown += 60; renderList(); };
   $('#pick').disabled = !n || st.spinning;
 }
 function mapLinks(p) {
