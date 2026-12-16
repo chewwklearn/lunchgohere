@@ -1,4 +1,4 @@
-# Publishes the site to GitHub Pages every time main changes (including edits to places.csv on github.com).
+# Publishes the site to GitHub Pages every time main changes.
 name: Deploy to GitHub Pages
 
 on:
@@ -25,15 +25,6 @@ jobs:
       - name: Check the site files
         run: |
           test -f index.html || { echo "::error::index.html is missing"; exit 1; }
-          test -f places.csv || { echo "::error::places.csv is missing"; exit 1; }
-          # first line that isn't a # comment or blank must be the column names, including "name"
-          header=$(grep -v '^[[:space:]]*#' places.csv | grep -v '^[[:space:]]*$' | head -n 1 | tr -d '\r')
-          echo "Columns: $header"
-          echo "$header" | tr ',' '\n' | grep -qix '[[:space:]]*name[[:space:]]*' \
-            || { echo "::error file=places.csv::The column names row must include 'name'"; exit 1; }
-          rows=$(grep -v '^[[:space:]]*#' places.csv | grep -v '^[[:space:]]*$' | tail -n +2 | wc -l)
-          echo "Places in the list: $rows"
-          [ "$rows" -gt 0 ] || { echo "::error file=places.csv::No places in the list"; exit 1; }
           # the "Near me" data files must be valid and not empty
           h=$(jq '.hawkers | length' data/hawkers.json) || { echo "::error file=data/hawkers.json::Not valid JSON"; exit 1; }
           p=$(jq '.places | length' data/places.json) || { echo "::error file=data/places.json::Not valid JSON"; exit 1; }

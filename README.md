@@ -1,10 +1,10 @@
 # Lunch go here?
 
-Can't decide where to eat? Tell it where you are, press **Space**, and let it pick.
+Can't decide where to eat? Tell it where you are and let it pick a place that's open now. Works on phones and computers.
 
 **Use it:** https://chewwklearn.github.io/lunchgohere/
 
-## 📍 Near me
+## Finding places near you
 
 Enter your current location (a postal code, address or place, e.g. `238801` or `Tampines Hub`) and press **Enter**, or press **Use my location**. It suggests **locations** to go to, nearest first, not individual shops:
 
@@ -25,29 +25,14 @@ Typed addresses are looked up with [Nominatim](https://nominatim.org/) (OpenStre
 
 ### Keeping the lists fresh
 
-The **Refresh data** workflow ([`.github/workflows/refresh-data.yml`](.github/workflows/refresh-data.yml)) runs every Monday. It downloads the latest hawker centres from NEA and places from OpenStreetMap, rebuilds `data/hawkers.json` and `data/places.json` with [`tools/build-places.mjs`](tools/build-places.mjs), commits them if anything changed, and republishes the site. To run it now: **Actions → Refresh data → Run workflow**. If a source is down, the old file is kept.
+The **Refresh data** workflow ([`.github/workflows/refresh-data.yml`](.github/workflows/refresh-data.yml)) runs every Monday. It downloads the latest hawker centres and closure dates from NEA, and places with their opening hours from OpenStreetMap, rebuilds `data/hawkers.json` and `data/places.json` with [`tools/build-places.mjs`](tools/build-places.mjs), commits them if anything changed, and republishes the site. To run it now: **Actions → Refresh data → Run workflow**. If a source is down, the old file is kept.
 
 OpenStreetMap is edited by volunteers, so a few places may be missing or out of date. You can [add or fix them on openstreetmap.org](https://www.openstreetmap.org/), and they'll appear after the next refresh.
 
-## ⭐ My list
-
-Your own favourites live in [`places.csv`](places.csv), next to `index.html`. To change them, edit that file: on GitHub click it, then the ✏️ pencil, then **Commit changes**. You can also open it in Excel.
-
-| Column | What to put | Example |
-| --- | --- | --- |
-| `name` | The place (required) | `Ah Seng Chicken Rice` |
-| `type` | Used for the type filter | `Hawker centre`, `Coffee shop`, `Shopping mall`, `School canteen`, `Café`, `Restaurant` |
-| `how` | `walk` (walkable) or `drive` | `walk` |
-| `mins` | Minutes to get there, walking or driving | `5` |
-| `tags` | Anything, split with `;` | `vegetarian;aircon` |
-| `notes` | Shown under the pick | `Closed Mondays` |
-| `map` | A map link (optional; blank searches Google Maps by name) | |
-
-Lines starting with `#` are ignored. If a value contains a comma, put it in "double quotes".
-
 ## Using the picker
 
-- **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one. Nearer places come up a bit more often.
+- **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one. Nearer places, and places known to be open, come up a bit more often.
+- **Is it open?** Every pick is checked against the time in Singapore. If it's closed, it says so and rolls again, up to 3 times, after which it picks straight from the places that are open. Hawker centres count as closed on NEA's cleaning or works days (from [Dates of Hawker Centres Closure](https://data.gov.sg/datasets/d_bda4baa634dd1cc7a6c7cad5f19e2d68/view)). Coffee shops, malls and campus canteens use their opening hours on OpenStreetMap; where none are listed, the pick says "hours not listed" so you can check first.
 - **Nah, another one** (or **N**) skips that place for the rest of today and picks again.
 - **🚫 Never suggest** (or **H**) hides a place for good, e.g. one that turns out to be private. **Unhide all** (beside the place count) brings them back.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
@@ -56,4 +41,4 @@ Your location, filters and history are saved in your own browser only.
 
 ## Opening it from your computer
 
-Browsers don't let a page opened straight from your disk read the files beside it, so open the GitHub Pages link instead. For **My list**, a locally opened page shows a button to pick `places.csv` yourself.
+Browsers don't let a page opened straight from your disk read the files beside it, so open the GitHub Pages link instead.

@@ -149,9 +149,9 @@ export function build(food, areas, hawkers) {
     }
     return [...g];
   };
-  const push = (n, y, lat, lon, s, g, k) => {
+  const push = (n, y, lat, lon, s, g, k, h) => {   // h: opening hours (OSM syntax), or a list of them for a campus
     const p = { n, y, lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
-    if (s) p.s = s; if (g && g.length) p.g = g; if (k) p.k = k;
+    if (s) p.s = s; if (g && g.length) p.g = g; if (k) p.k = k; if (h && h.length) p.h = h;
     out.push(p);
   };
 
@@ -162,7 +162,7 @@ export function build(food, areas, hawkers) {
       ? [courts.length ? `Food court${courts.length > 1 ? 's' : ''}: ${listInside(courts, 3)}` : '',
          inside.length > courts.length ? `${inside.length} place${inside.length > 1 ? 's' : ''} to eat inside, e.g. ${listInside(inside.filter(x => !x.court).map(x => x.name), 4)}` : ''].filter(Boolean).join(' · ')
       : 'Food court & restaurants inside';
-    push(m.name, 'mall', m.lat, m.lon, [s, addrOf(m.tags)].filter(Boolean).join(' · '), tagsOf(inside.map(x => x.t), ['aircon']), inside.length);
+    push(m.name, 'mall', m.lat, m.lon, [s, addrOf(m.tags)].filter(Boolean).join(' · '), tagsOf(inside.map(x => x.t), ['aircon']), inside.length, (m.tags.opening_hours || '').trim());
   }
   // a campus can be mapped as several areas with the same name: join them
   const byCampus = new Map();
@@ -174,7 +174,8 @@ export function build(food, areas, hawkers) {
     const inside = c.inside.sort((a, b) => b.court - a.court);
     // place the pin where the food is, not in the middle of a big campus
     const lat = inside.reduce((s, x) => s + x.lat, 0) / inside.length, lon = inside.reduce((s, x) => s + x.lon, 0) / inside.length;
-    push(c.name, 'campus', lat, lon, `${inside.length} canteen${inside.length > 1 ? 's' : ''} & café${inside.length > 1 ? 's' : ''}: ${listInside(inside.map(x => x.name), 5)}`, tagsOf(inside.map(x => x.t)), inside.length);
+    push(c.name, 'campus', lat, lon, `${inside.length} canteen${inside.length > 1 ? 's' : ''} & café${inside.length > 1 ? 's' : ''}: ${listInside(inside.map(x => x.name), 5)}`, tagsOf(inside.map(x => x.t)), inside.length,
+      [...new Set(inside.map(x => (x.t.opening_hours || '').trim()).filter(Boolean))].slice(0, 12));   // open if any canteen is
   }
   const seen = [];
   for (const x of shops) {
@@ -184,24 +185,68 @@ export function build(food, areas, hawkers) {
     const n = GENERIC.test(x.name) && addr ? `${x.name} @ ${addr}` : x.name;
     const bits = [];
     if (addr && n === x.name) bits.push(addr);
-    if (x.t.opening_hours && x.t.opening_hours !== '24/7') bits.push(`Hours: ${x.t.opening_hours}`);
-    push(n, 'coffeeshop', x.lat, x.lon, bits.join(' · '), tagsOf([x.t]));
+    push(n, 'coffeeshop', x.lat, x.lon, bits.join(' · '), tagsOf([x.t]), 0, (x.t.opening_hours || '').trim());
   }
   out.sort((a, b) => a.y.localeCompare(b.y) || a.n.localeCompare(b.n));
   const generated = (food.osm3s && food.osm3s.timestamp_osm_base) || new Date().toISOString();
   return { generated, source: 'OpenStreetMap contributors (ODbL), via the Overpass API', places: out };
 }
 
-// command line (Node): node tools/build-places.mjs food.json areas.json hawkers.json out.json
+// Hawker centres from NEA: the centre list (GeoJSON) plus "Dates of Hawker Centres Closure" (cleaning and
+// works), matched by location. c = closed periods as [first day, last day] in YYYY-MM-DD, with an optional reason.
+export const HAWKER_DATASET = 'd_4a086da0a5553be1d89383cd90d07ecd';
+export const CLOSURE_DATASET = 'd_bda4baa634dd1cc7a6c7cad5f19e2d68';
+export function buildHawkers(geojson, closures, now = new Date()) {
+  const recs = (closures && closures.result && closures.result.records) || [];
+  const day = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((s || '').trim()); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
+  const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const hawkers = [];
+  for (const f of geojson.features || []) {
+    const p = f.properties || {};
+    if (!/^(Existing|Interim)/.test(p.STATUS || '')) continue;
+    const [lon, lat] = f.geometry.coordinates;
+    const rec = recs.find(r => norm(r.name) === norm(p.NAME))
+      || recs.map(r => [r, metres(lat, lon, +r.latitude_hc, +r.longitude_hc)]).filter(([, d]) => d < 150).sort((a, b) => a[1] - b[1]).map(([r]) => r)[0];
+    const c = [];
+    if (rec) {
+      for (const q of ['q1', 'q2', 'q3', 'q4']) {
+        const a = day(rec[`${q}_cleaningstartdate`]), b = day(rec[`${q}_cleaningenddate`]) || a;
+        if (a) c.push([a, b, 'cleaning']);
+      }
+      const a = day(rec.other_works_startdate), b = day(rec.other_works_enddate) || a;
+      const why = (rec.remarks_other_works || '').trim();
+      if (a) c.push([a, b, /^(nil|na|-)?$/i.test(why) ? 'works' : why.slice(0, 80)]);
+    }
+    const h = { n: p.NAME, a: p.ADDRESS_MYENV, s: p.NUMBER_OF_COOKED_FOOD_STALLS, lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
+    const today = now.toISOString().slice(0, 10), keep = c.filter(([, b]) => b >= today);   // past closures don't matter
+    if (keep.length) h.c = keep;
+    hawkers.push(h);
+  }
+  return { generated: now.toISOString().replace(/\.\d+Z$/, 'Z'), source: 'National Environment Agency, Hawker Centres and Dates of Hawker Centres Closure (data.gov.sg)', hawkers };
+}
+
+// command line (Node):
+//   node tools/build-places.mjs food.json areas.json hawkers.json out.json
+//   node tools/build-places.mjs hawkers centres.geojson closures.json out.json
 if (typeof process !== 'undefined' && process.argv && /build-places\.mjs$/.test(process.argv[1] || '')) {
   const fs = await import('node:fs');
-  const [food, areas, hawkers, outFile] = process.argv.slice(2);
   const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-  const result = build(read(food), read(areas), read(hawkers));
-  const counts = {}; result.places.forEach(p => { counts[p.y] = (counts[p.y] || 0) + 1; });
-  if (result.places.length < 300 || (counts.mall || 0) < 100 || (counts.coffeeshop || 0) < 100 || !counts.campus) {
-    console.error('Too few places, so the download was probably incomplete:', counts); process.exit(1);
+  const write = (f, j, key) => fs.writeFileSync(f, JSON.stringify(j).replace(new RegExp(`\\},\\{"n"`, 'g'), '},\n{"n"') + '\n');
+  if (process.argv[2] === 'hawkers') {
+    const [, geo, closures, outFile] = process.argv.slice(2);
+    const result = buildHawkers(read(geo), read(closures));
+    const withDates = result.hawkers.filter(h => h.c).length;
+    if (result.hawkers.length < 100) { console.error(`Only ${result.hawkers.length} hawker centres`); process.exit(1); }
+    write(outFile, result);
+    console.log(`Wrote ${result.hawkers.length} hawker centres (${withDates} with closure dates) to ${outFile}`);
+  } else {
+    const [food, areas, hawkers, outFile] = process.argv.slice(2);
+    const result = build(read(food), read(areas), read(hawkers));
+    const counts = {}; result.places.forEach(p => { counts[p.y] = (counts[p.y] || 0) + 1; });
+    if (result.places.length < 300 || (counts.mall || 0) < 100 || (counts.coffeeshop || 0) < 100 || !counts.campus) {
+      console.error('Too few places, so the download was probably incomplete:', counts); process.exit(1);
+    }
+    write(outFile, result);
+    console.log(`Wrote ${result.places.length} places to ${outFile}:`, counts);
   }
-  fs.writeFileSync(outFile, JSON.stringify(result).replace(/\},\{"n"/g, '},\n{"n"') + '\n');
-  console.log(`Wrote ${result.places.length} places to ${outFile}:`, counts);
 }

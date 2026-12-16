@@ -27,14 +27,11 @@
   h1 { margin:0; font-size:28px; letter-spacing:-.01em; }
   h1 em { font-family:Georgia,"Times New Roman",serif; font-weight:500; color:var(--accent); }
   .spacer { flex:1; }
-  .seg { display:inline-flex; background:var(--sunk); border-radius:12px; padding:3px; }
-  .seg button { border:none; background:transparent; border-radius:9px; padding:6px 14px; color:var(--muted); font-weight:600; }
-  .seg button.on { background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(60,40,20,.12); }
 
   /* location */
   .loc { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:14px; }
   .loclbl { display:block; font-weight:600; margin:0 0 8px; }
-  .loc form { display:flex; gap:8px; flex-wrap:wrap; }
+  .loc form { display:flex; gap:8px; }
   .loc input { flex:1; min-width:220px; }
   .loc .primary { background:var(--text); border-color:var(--text); color:#fff; font-weight:600; }
   .loc .primary:hover:not(:disabled) { background:#000; }
@@ -47,6 +44,8 @@
   .q { color:var(--muted); font-size:14px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
   #reel { font-size:clamp(26px, 5.5vw, 44px); font-weight:700; letter-spacing:-.015em; min-height:1.3em; margin:8px 0 6px; transition:color .2s; }
   #reel.spinning { color:var(--faint); }
+  #reel.closed { color:var(--faint); text-decoration:line-through; text-decoration-color:#d9534f; }
+  .fact.open-open { background:#e6f4ec; color:#1f6b43; } .fact.open-closed { background:#fbe6e4; color:#9b2c22; }
   #reel.landed { animation:pop .45s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop { 0% { transform:scale(.85); } 100% { transform:scale(1); } }
   #details { min-height:48px; color:var(--muted); }
@@ -71,26 +70,42 @@
   label.check { display:inline-flex; gap:6px; align-items:center; cursor:pointer; font-size:14px; }
   input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; }
 
-  /* list */
   .count { font-size:13px; color:var(--muted); margin:0 2px 10px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
-  .place { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow); cursor:pointer; transition:border-color .15s, transform .15s; }
-  .place:hover { border-color:var(--line2); transform:translateY(-1px); }
-  .place.picked { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-  .place.out { opacity:.45; }
-  .place .top { display:flex; gap:8px; align-items:baseline; }
-  .place b { flex:1; }
-  .place .price { color:var(--ok); font-weight:600; font-size:13px; }
-  .place .type { font-size:12px; color:var(--muted); }
-  .place .meta { font-size:13px; color:var(--muted); margin-top:2px; }
-  .place .sub { font-size:12px; color:var(--faint); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .place .tags { margin-top:6px; display:flex; gap:4px; flex-wrap:wrap; }
-  .place .tags span { font-size:11px; background:var(--sunk); border-radius:6px; padding:1px 7px; color:var(--muted); }
-  .place .how { font-weight:600; }
-  .place .how.walk { color:var(--ok); }
-  .place .how.drive { color:var(--drive); }
-  .place .badge { font-size:11px; color:var(--accent-dark); font-weight:600; }
-  .more { grid-column:1/-1; justify-self:center; }
+  .touch-only { display:none; }
+
+  /* phones and touch screens */
+  button, .chip, .gm { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  @media (hover:none) { .hint, .kb-only { display:none; } .touch-only { display:inline; } }
+  @media (max-width:600px) {
+    body { font-size:16px; }
+    .wrap { padding:16px 12px calc(40px + env(safe-area-inset-bottom)); }
+    header { margin-bottom:12px; } h1 { font-size:24px; }
+    .loc { padding:12px; border-radius:14px; }
+    .loc input { min-width:0; font-size:16px; padding:11px 12px; }            /* 16px stops iPhones zooming in */
+    #geoBtn { padding:11px 10px; white-space:nowrap; font-size:14px; }
+    #where { font-size:13px; }
+    #where select { display:block; width:100%; margin:6px 0 0; font-size:14px; padding:8px; }
+    .stage { padding:18px 14px 16px; border-radius:16px; }
+    #reel { font-size:clamp(24px, 7.5vw, 34px); line-height:1.2; }
+    .facts { gap:6px; } .fact { font-size:13px; }
+    .note a { display:inline-block; padding:6px 8px; }
+    .actions { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+    .actions .go { grid-column:1 / -1; padding:14px; font-size:18px; }
+    .actions button:not(.go) { min-height:46px; padding:8px 6px; font-size:14px; line-height:1.2; }
+    .filters { display:block; margin:18px 0 10px; }
+    .filters > div { margin-bottom:12px; }
+    .filters .lbl { display:block; margin:0 0 6px; }
+    .chips { display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { flex:none; padding:8px 14px; font-size:14px; }
+    label.check { font-size:15px; padding:6px 0; }
+    input[type=checkbox] { width:20px; height:20px; }
+    .mapbox { border-radius:16px; }
+    #map { height:280px; }
+    .route { padding:14px; }
+    .gm { display:block; text-align:center; padding:12px; }
+    .credits { font-size:11px; }
+  }
 
   .history { margin-top:22px; font-size:13px; color:var(--muted); }
   .history b { color:var(--text); font-weight:600; }
@@ -126,14 +141,13 @@
   <header>
     <h1>Lunch go <em>here</em>?</h1>
     <span class="spacer"></span>
-    <span class="seg"><button id="srcNear" class="on">📍 Near me</button><button id="srcMine">⭐ My list</button></span>
   </header>
 
   <section class="loc" id="loc">
-    <label for="locInput" class="loclbl">📍 Enter your current location, then press <kbd>Enter</kbd></label>
+    <label for="locInput" class="loclbl">📍 Enter your current location<span class="kb-only">, then press <kbd>Enter</kbd></span><span class="touch-only">, then tap Search on your keyboard</span></label>
     <form id="locForm">
-      <input type="search" id="locInput" placeholder="Postal code, address or place, e.g. 238801 or Tampines Hub" autocomplete="off" enterkeyhint="search">
-      <button type="button" id="geoBtn" title="Use this device's location">◎ Use my location</button>
+      <input type="search" id="locInput" placeholder="e.g. 238801 or Tampines Hub" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="geoBtn" title="Use this device's location" aria-label="Use my location">◎<span class="long"> Use my location</span></button>
     </form>
     <div id="where">I'll suggest a hawker centre, coffee shop, shopping mall or school campus to go to: within 1 km on foot or 4 km by car, with a map to get there.</div>
   </section>
@@ -167,7 +181,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const today = () => new Date().toISOString().slice(0, 10);
 
-const CSV_FILE = 'places.csv';
 const HAWKER_FILE = 'data/hawkers.json';
 const MAX_RADIUS_M = 4000;     // driving: up to 4 km
 const WALK_LIMIT_M = 1000;     // walking: up to 1 km
@@ -179,34 +192,30 @@ const TYPES = {
   mall:       { icon: '🛍️', label: 'Shopping mall',  plural: 'Shopping malls' },
   campus:     { icon: '🎓', label: 'School campus',  plural: 'Schools (uni, poly, ITE)' },
 };
-const EXTRA_ICONS = { 'café': '🥐', cafe: '🥐', restaurant: '🍽️', 'school canteen': '🎓' };   // for types in My list
-const typeIcon = label => { const l = String(label).toLowerCase(), t = Object.values(TYPES).find(t => t.label.toLowerCase() === l || t.plural.toLowerCase() === l); return t ? t.icon + ' ' : EXTRA_ICONS[l] ? EXTRA_ICONS[l] + ' ' : ''; };
 
 /* ---------- state ---------- */
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('lunchgohere') || '{}'); } catch (e) {}
 const st = {
-  source: saved.source || 'near',
   near: Object.assign({ types: [], tags: [], mode: 'any' }, saved.near),
-  mine: Object.assign({ types: [], tags: [], mode: 'any', maxMins: 0 }, saved.mine),
   where: saved.where || null,           // { label, lat, lon }
   avoidRecent: saved.avoidRecent !== false,
   history: saved.history || [],          // [{ name, date }]
   skipped: new Set(saved.skippedDate === today() ? saved.skipped || [] : []),
   hidden: new Set(saved.hidden || []),     // places you never want suggested
   current: null, spinning: false, shown: 60,
-  data: { near: [], mine: [] }, loading: false,
+  data: { near: [] }, loading: false,
 };
-const F = () => st[st.source];          // filters for the current tab
+const F = () => st.near;                // the filters
 function persist() {
   try {
     localStorage.setItem('lunchgohere', JSON.stringify({
-      source: st.source, near: st.near, mine: st.mine, where: st.where, avoidRecent: st.avoidRecent,
+      near: st.near, where: st.where, avoidRecent: st.avoidRecent,
       history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(), hidden: [...st.hidden],
     }));
   } catch (e) {}
 }
-const places = () => st.data[st.source];
+const places = () => st.data.near;
 
 /* ---------- geography ---------- */
 function metres(aLat, aLon, bLat, bLon) {
@@ -281,12 +290,12 @@ async function loadNearby() {
   try {
     const j = await loadJSON(HAWKER_FILE);
     // NEA names look like "Tampines Street 11 Blk 137 (Tampines Round Market and Food Centre)": show the part in brackets
-    all.push(...j.hawkers.map(h => ({ name: (h.n.match(/\(([^()]+)\)\s*$/) || [, h.n])[1].replace(/ and /, ' & '), type: 'hawker', lat: h.lat, lon: h.lon, tags: [],
+    all.push(...j.hawkers.map(h => ({ name: (h.n.match(/\(([^()]+)\)\s*$/) || [, h.n])[1].replace(/ and /, ' & '), type: 'hawker', lat: h.lat, lon: h.lon, tags: [], closed: h.c || [],
       notes: [h.s ? `${h.s} cooked-food stalls` : '', h.a].filter(Boolean).join(' · ') })));
   } catch (e) { problems.push(`the hawker centre list (${esc(e.message)})`); }
   try {
     const j = await loadJSON(PLACES_FILE);
-    all.push(...j.places.map(p => ({ name: p.n, type: p.y, lat: p.lat, lon: p.lon, notes: (p.s || '').replace(/\b1 places to eat/, '1 place to eat').replace(/^Food courts: ([^,·]+) · /, 'Food court: $1 · '), tags: p.g || [] })));
+    all.push(...j.places.map(p => ({ name: p.n, type: p.y, lat: p.lat, lon: p.lon, notes: (p.s || '').replace(/\b1 places to eat/, '1 place to eat').replace(/^Food courts: ([^,·]+) · /, 'Food court: $1 · '), tags: p.g || [], hours: p.h || null })));
   } catch (e) { problems.push(`the coffee shop, café, mall and campus list (${esc(e.message)})`); }
   if (problems.length) $('#problem').innerHTML = `<div class="problem">Couldn't load ${problems.join(' or ')}.</div>`;
   st.loading = false;
@@ -300,61 +309,10 @@ function setNear(list, lat, lon) {
     return Object.assign({}, p, { dist, how, mins: how === 'walk' ? walkMins(dist) : driveMins(dist), typeLabel: TYPES[p.type].label });
   }).filter(p => p.dist <= MAX_RADIUS_M).sort((a, b) => a.dist - b.dist);
   st.shown = 60;
-  if (st.source === 'near') { renderFilters(); renderList(); }
+  renderFilters(); renderList();
   showWhere();
 }
 
-/* ---------- my list (places.csv) ---------- */
-function parseCSV(text) {
-  const rows = []; let row = [], field = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
-    else field += c;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  return rows.filter(r => r.some(x => x.trim()) && !r[0].trim().startsWith('#'));
-}
-function toPlaces(text) {
-  const rows = parseCSV(text.replace(/^﻿/, ''));
-  if (!rows.length) return [];
-  const head = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
-  const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
-  const iName = col('name', 'place'), iType = col('type', 'category', 'cuisine'),
-        iHow = col('how', 'mode', 'travel', 'getting_there'), iMins = col('mins', 'minutes', 'time', 'travel_mins'),
-        iWalk = col('walk_mins', 'walk', 'distance'), iDrive = col('drive_mins', 'drive'), iTags = col('tags'), iNotes = col('notes', 'note'), iMap = col('map', 'link', 'url');
-  if (iName < 0) throw new Error('The first row must be the column names and include "name".');
-  const get = (r, i) => (i >= 0 && r[i] !== undefined ? r[i].trim() : '');
-  return rows.slice(1).map(r => {
-    return {
-      name: get(r, iName), typeLabel: get(r, iType) || 'Other', type: 'mine',
-      how: /drive|car|grab|taxi/i.test(get(r, iHow)) || (!get(r, iHow) && !get(r, iWalk) && get(r, iDrive)) ? 'drive' : 'walk',
-      mins: parseInt(get(r, iMins) || get(r, iWalk) || get(r, iDrive), 10) || 0,
-      tags: get(r, iTags).split(/[;|]/).map(t => t.trim().toLowerCase()).filter(Boolean),
-      notes: get(r, iNotes), map: get(r, iMap),
-    };
-  }).filter(p => p.name);
-}
-let mineLoaded = false;
-async function loadMine() {
-  if (mineLoaded) return;
-  try {
-    const res = await fetch(CSV_FILE, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`${CSV_FILE} not found (${res.status})`);
-    st.data.mine = toPlaces(await res.text()); mineLoaded = true;
-  } catch (e) {
-    $('#problem').innerHTML = `<div class="problem"><b>Couldn't read <code>${CSV_FILE}</code>.</b> ${location.protocol === 'file:'
-      ? 'A page opened straight from your disk can\'t read files beside it. It works on GitHub Pages, or pick the file here:'
-      : esc(e.message) + '. Pick the file to use it for now:'} <input type="file" id="filePick" accept=".csv,text/csv,text/plain"></div>`;
-    $('#filePick').onchange = async ev => {
-      const f = ev.target.files[0]; if (!f) return;
-      try { st.data.mine = toPlaces(await f.text()); mineLoaded = true; $('#problem').innerHTML = ''; renderFilters(); renderList(); } catch (err) { alert(err.message); }
-    };
-  }
-}
 
 /* ---------- filtering ---------- */
 function recentNames() {
@@ -363,15 +321,9 @@ function recentNames() {
 }
 function why(p) { // reason a place is filtered out, or '' if it's in
   const f = F();
-  if (st.source === 'near') {
     if (f.types.length && !f.types.includes(p.type)) return 'type';
     if (f.mode === 'walk' && p.dist > WALK_LIMIT_M) return 'more than 1 km';
     if (p.dist > MAX_RADIUS_M) return 'more than 4 km';
-  } else {
-    if (f.types.length && !f.types.includes(p.typeLabel)) return 'type';
-    if (f.mode !== 'any' && p.how !== f.mode) return f.mode === 'walk' ? 'needs a drive' : 'walking distance';
-    if (f.maxMins && p.mins > f.maxMins) return 'too far';
-  }
   if (f.tags.some(t => !p.tags.includes(t))) return 'tags';
   if (st.hidden.has(p.name)) return 'hidden';
   if (st.skipped.has(p.name)) return 'not today';
@@ -380,9 +332,7 @@ function why(p) { // reason a place is filtered out, or '' if it's in
 }
 const candidates = () => places().filter(p => !why(p));
 function travel(p) {
-  if (st.source === 'near' || p.dist != null)
-    return p.how === 'walk' ? `🚶 ${p.mins} min walk · ${fmtDist(p.dist)}` : `🚗 ~${p.mins} min drive · ${fmtDist(p.dist)}`;
-  return `${p.how === 'walk' ? '🚶' : '🚗'} ${p.mins ? `${p.mins} min ${p.how}` : p.how === 'walk' ? 'Walkable' : 'Drive'}`;
+  return p.how === 'walk' ? `🚶 ${p.mins} min walk · ${fmtDist(p.dist)}` : `🚗 ~${p.mins} min drive · ${fmtDist(p.dist)}`;
 }
 function toggleIn(arr, v) { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); }
 
@@ -393,7 +343,6 @@ function renderFilters() {
   const tags = [...new Set(ps.flatMap(p => p.tags))].sort();
   const tagHtml = tags.length ? `<div><span class="lbl">Must be</span><span class="chips">${tags.map(t => `<button class="chip${f.tags.includes(t) ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</span></div>` : '';
   const modeChip = (m, label) => `<button class="chip${f.mode === m ? ' on' : ''}" data-mode="${m}">${label}</button>`;
-  if (st.source === 'near') {
     const counts = {}; ps.forEach(p => { counts[p.type] = (counts[p.type] || 0) + 1; });
     box.innerHTML = `
       <div><span class="lbl">Type</span><span class="chips">${Object.keys(TYPES).filter(k => counts[k]).map(k => `<button class="chip${f.types.includes(k) ? ' on' : ''}" data-type="${k}">${TYPES[k].icon} ${TYPES[k].plural} <small>${counts[k]}</small></button>`).join('')}</span></div>
@@ -401,22 +350,8 @@ function renderFilters() {
       ${tagHtml}
       <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
     box.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { toggleIn(f.types, b.dataset.type); changed(); });
-  } else {
-    const counts = {}; ps.forEach(p => { counts[p.typeLabel] = (counts[p.typeLabel] || 0) + 1; });
-    const m = ps.filter(p => f.mode === 'any' || p.how === f.mode).map(p => p.mins).filter(Boolean), maxW = m.length ? Math.max(...m) : 0;
-    const hasBoth = ps.some(p => p.how === 'drive') && ps.some(p => p.how === 'walk');
-    box.innerHTML = `
-      <div><span class="lbl">Type</span><span class="chips">${Object.keys(counts).sort().map(c => `<button class="chip${f.types.includes(c) ? ' on' : ''}" data-mtype="${esc(c)}">${typeIcon(c)}${esc(c)} <small>${counts[c]}</small></button>`).join('')}</span></div>
-      ${tagHtml}
-      ${hasBoth ? `<div><span class="lbl">Getting there</span><span class="chips">${modeChip('any', 'Either')}${modeChip('walk', '🚶 Walk')}${modeChip('drive', '🚗 Drive')}</span></div>` : ''}
-      ${maxW ? `<div><span class="lbl">Time</span><input type="range" id="mins" min="1" max="${maxW}" value="${f.maxMins || maxW}"> <b id="minsV">${f.maxMins ? '≤ ' + f.maxMins + ' min' : 'any'}</b></div>` : ''}
-      <label class="check"><input type="checkbox" id="avoid"${st.avoidRecent ? ' checked' : ''}> Skip places we had in the last ${AVOID_DAYS} days</label>`;
-    box.querySelectorAll('[data-mtype]').forEach(b => b.onclick = () => { toggleIn(f.types, b.dataset.mtype); changed(); });
-    const w = $('#mins');
-    if (w) w.oninput = () => { f.maxMins = +w.value >= maxW ? 0 : +w.value; $('#minsV').textContent = f.maxMins ? `≤ ${f.maxMins} min` : 'any'; persist(); renderList(); };
-  }
   box.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { toggleIn(f.tags, b.dataset.tag); changed(); });
-  box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { f.mode = b.dataset.mode; if (f.maxMins !== undefined) f.maxMins = 0; changed(); if (st.source === 'near') showWhere(); });
+  box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { f.mode = b.dataset.mode; changed(); showWhere(); });
   $('#avoid').onchange = e => { st.avoidRecent = e.target.checked; changed(); };
 }
 function changed() { persist(); renderFilters(); renderList(); }
@@ -424,7 +359,7 @@ function changed() { persist(); renderFilters(); renderList(); }
 function renderList() {   // no place cards: just how many places fit, and the pick button
   const ps = places().filter(p => !st.hidden.has(p.name)), n = candidates().length;
   const nHidden = places().length - ps.length;
-  if (st.source === 'near' && !st.where) { $('#count').textContent = ''; $('#pick').disabled = true; return; }
+  if (!st.where) { $('#count').textContent = ''; $('#pick').disabled = true; return; }
   $('#count').innerHTML = esc(ps.length ? (n ? `${n} place${n > 1 ? 's' : ''} to choose from` : `None of the ${ps.length} places fit: loosen the filters above`) : (st.loading ? '' : 'No places found.'))
     + (nHidden ? ` · ${nHidden} hidden <button class="linkish" id="unhide">Unhide all</button>` : '');
   const uh = $('#unhide'); if (uh) uh.onclick = () => { st.hidden.clear(); persist(); renderList(); };
@@ -450,7 +385,8 @@ function show(p, landed) {
   reel.classList.remove('spinning', 'landed');
   if (landed) { void reel.offsetWidth; reel.classList.add('landed'); }
   $('#q').textContent = 'Lunch go here:';
-  $('#details').innerHTML = `<div class="facts"><span class="fact">${T ? T.icon + ' ' + T.label : typeIcon(p.typeLabel) + esc(p.typeLabel)}</span><span class="fact">${travel(p)}</span>${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
+  const o = p.lat != null ? openNow(p) : null;
+  $('#details').innerHTML = `<div class="facts"><span class="fact">${T.icon} ${T.label}</span><span class="fact">${travel(p)}</span>${o ? `<span class="fact open-${o.state}">${o.state === 'open' ? '🟢' : o.state === 'closed' ? '🔴' : '⚪'} ${esc(o.text)}</span>` : ''}${p.tags.filter(t => !(o && t === '24 hours')).map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
     ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note">${mapLinks(p)}</div>`;
   $('#again').hidden = false; $('#eat').hidden = false; $('#never').hidden = !st.current.name;
   showMap(p);
@@ -466,41 +402,137 @@ function renderHistory() {
 }
 const dated = f => cache[f] && cache[f].generated ? ` (updated ${esc(cache[f].generated.slice(0, 10))})` : '';
 function renderCredits() {
-  $('#credits').innerHTML = st.source === 'near'
-    ? `Hawker centres: <a href="https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view" target="_blank" rel="noopener">National Environment Agency</a> via data.gov.sg${dated(HAWKER_FILE)}.
+  $('#credits').innerHTML =
+    `Hawker centres and their cleaning-closure dates: <a href="https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view" target="_blank" rel="noopener">National Environment Agency</a> via data.gov.sg${dated(HAWKER_FILE)}.
        Coffee shops, food courts, malls and campuses: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors${dated(PLACES_FILE)}, so a few may be missing or out of date.
        Address search by <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>. A typed address is sent to Nominatim to find it, and your starting point is sent to the FOSSGIS route server to draw directions; nothing else leaves your browser. Your last location is remembered in this browser only.
        Primary and secondary school canteens aren't open to the public, so only university, polytechnic and ITE campuses are included.
-       Travel times are rough estimates.`
-    : `Your own list, from <a href="${CSV_FILE}">${CSV_FILE}</a> beside this page.`;
+       Opening hours come from OpenStreetMap and may be out of date. Travel times are rough estimates.`;
+}
+
+/* ---------- is it open right now? (always in Singapore time) ---------- */
+const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+function sgNow(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'short', year: 'numeric',
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
+  return { day: { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[p.weekday], mins: +p.hour * 60 + +p.minute, date: `${p.year}-${p.month}-${p.day}` };
+}
+// OpenStreetMap opening_hours, common forms only ("Mo-Fr 08:00-17:00; Sa 09:00-14:00; Su off", "24/7", "10:00-22:00").
+// Returns 7 lists of [from, to] minutes (Monday first), or null if the text is in a form this doesn't understand.
+function parseHours(text) {
+  text = String(text).trim();
+  if (text === '24/7') return DAYS.map(() => [[0, 1440]]);
+  const week = DAYS.map(() => null), DAY = '(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?';
+  for (const rule of text.split(/\s*;\s*|,\s+(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/).filter(Boolean)) {
+    const m = new RegExp(`^(${DAY}(?:\\s*,\\s*${DAY})*)?\\s*(.*)$`).exec(rule.trim());
+    if (!m) return null;
+    const days = [];
+    if (!m[1]) days.push(0, 1, 2, 3, 4, 5, 6);
+    else for (const d of m[1].split(/\s*,\s*/)) {
+      if (d === 'PH' || d === 'SH') continue;                       // public and school holidays: not checked
+      const [a, b] = d.split('-').map(x => DAYS.indexOf(x));
+      if (b === undefined) days.push(a); else for (let i = a; ; i = (i + 1) % 7) { days.push(i); if (i === b) break; }
+    }
+    if (m[1] && !days.length) continue;                              // a holidays-only rule
+    const rest = m[2].trim(), spans = [];
+    if (!/^(off|closed)$/i.test(rest)) {
+      if (!rest) return null;
+      for (const t of rest.split(/\s*,\s*/)) {
+        const s = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/.exec(t);
+        if (!s) return null;
+        spans.push([+s[1] * 60 + +s[2], +s[3] * 60 + +s[4]]);
+      }
+    }
+    for (const d of days) week[d] = spans;                           // later rules win, as in OpenStreetMap
+  }
+  return week.map(x => x || []);                                     // days not mentioned are closed
+}
+function hoursState(text, now) {
+  const w = parseHours(text);
+  if (!w) return { state: 'unknown' };
+  if (text.trim() === '24/7') return { state: 'open', allDay: true };
+  const t = now.mins, today = w[now.day], yesterday = w[(now.day + 6) % 7];
+  for (const [a, b] of yesterday) if (b <= a && t < b) return { state: 'open', until: b };     // open past midnight
+  for (const [a, b] of today) if (b > a ? t >= a && t < b : t >= a) return { state: 'open', until: b % 1440 === 0 && b > a ? (b === 1440 ? 1440 : b) : b };
+  const opens = today.map(([a]) => a).filter(a => a > t).sort((x, y) => x - y)[0];
+  return { state: 'closed', opens };
+}
+const hhmm = m => m >= 1440 ? 'midnight' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const dayLabel = iso => new Date(iso + 'T12:00:00+08:00').toLocaleDateString('en-SG', { day: 'numeric', month: 'short', timeZone: 'Asia/Singapore' });
+// { state: 'open' | 'closed' | 'unknown', text: what to show }
+function openNow(p, now = sgNow()) {
+  if (p.type === 'hawker') {
+    const shut = (p.closed || []).find(([a, b]) => now.date >= a && now.date <= b);
+    if (shut) return { state: 'closed', text: `Closed for ${shut[2] === 'cleaning' ? 'cleaning' : shut[2] === 'works' ? 'works' : shut[2]} until ${dayLabel(shut[1])}` };
+    const soon = (p.closed || []).filter(([a]) => a > now.date).sort((x, y) => x[0].localeCompare(y[0]))[0];
+    const later = soon && (new Date(soon[0]) - new Date(now.date)) / 864e5 <= 14 ? ` · closing for ${soon[2] === 'cleaning' ? 'cleaning' : 'works'} ${dayLabel(soon[0])}${soon[1] !== soon[0] ? '–' + dayLabel(soon[1]) : ''}` : '';
+    return { state: 'open', text: `Open today (not closed for cleaning)${later}` };
+  }
+  const list = Array.isArray(p.hours) ? p.hours : p.hours ? [p.hours] : [];
+  if (!list.length) return { state: 'unknown', text: p.type === 'mall' ? 'Mall hours not listed (most open 10:00–22:00)' : 'Opening hours not listed: check before going' };
+  const states = list.map(h => hoursState(h, now));
+  const open = states.filter(s => s.state === 'open');
+  if (open.length) {
+    if (open.some(s => s.allDay)) return { state: 'open', text: 'Open 24 hours' };
+    const until = Math.max(...open.map(s => s.until || 0));
+    return { state: 'open', text: `Open now · until ${hhmm(until)}${p.type === 'campus' ? ` · ${open.length} canteen${open.length > 1 ? 's' : ''} open` : ''}` };
+  }
+  if (states.every(s => s.state === 'closed')) {
+    const opens = states.map(s => s.opens).filter(x => x != null).sort((a, b) => a - b)[0];
+    return { state: 'closed', text: opens != null ? `Closed now · opens at ${hhmm(opens)}` : 'Closed for the rest of today' };
+  }
+  return { state: 'unknown', text: 'Opening hours unclear: check before going' };
 }
 
 /* ---------- the pick: a slot-machine reel that slows down, then lands ---------- */
-function weightedPick(list) {
+function weightedPick(list, now = sgNow()) {
   const last = new Map(st.history.map(h => [h.name, new Date(h.date).getTime()]));
   const w = list.map(p => {
     let x = last.has(p.name) ? Math.min(3, 1 + (Date.now() - last.get(p.name)) / (14 * 864e5)) : 2;
     if (p.dist != null) x *= 1.4 - 0.8 * Math.min(1, p.dist / MAX_RADIUS_M);   // nearer places a bit more likely
+    if (openNow(p, now).state === 'open') x *= 1.5;                                // places known to be open a bit more likely
     return x;
   });
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
   return list[list.length - 1];
 }
-function spin() {
-  const list = candidates();
-  if (!list.length || st.spinning) return;
-  const winner = weightedPick(list);
-  if (list.length === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) { show(winner, true); return; }
-  st.spinning = true; $('#pick').disabled = true; $('#again').disabled = true; $('#eat').disabled = true;
+const MAX_REROLLS = 3;   // after this many closed picks in a row, pick straight from the places that are open
+function spin(rerolls = 0, tried = new Set()) {
+  if (st.spinning && !rerolls) return;
+  const now = sgNow(), all = candidates().filter(p => !tried.has(p));
+  const list = rerolls >= MAX_REROLLS ? all.filter(p => openNow(p, now).state !== 'closed') : all;
+  if (!list.length) {
+    st.spinning = false; ['#pick', '#again', '#eat'].forEach(s => $(s).disabled = false); st.current = null;
+    $('#reel').classList.remove('spinning'); $('#reel').textContent = candidates().length ? 'Everything that fits is closed now' : 'Out of options!';
+    $('#q').textContent = 'Hmm…'; $('#details').innerHTML = '<div class="note">Try again later, loosen the filters, or switch to 🚗 Drive for more places.</div>';
+    $('#again').hidden = $('#eat').hidden = $('#never').hidden = true; hideMap(); renderList(); return;
+  }
+  const winner = weightedPick(list, now);
+  const land = () => {
+    const o = openNow(winner, now);
+    if (o.state === 'closed') {   // check it's open; if not, say so and roll again
+      tried.add(winner);
+      const reel = $('#reel'); reel.textContent = winner.name; reel.classList.remove('spinning'); reel.classList.add('closed');
+      $('#q').textContent = 'Closed right now: rolling again…';
+      $('#details').innerHTML = `<div class="facts"><span class="fact">🔴 ${esc(o.text)}</span></div>`;
+      setTimeout(() => { reel.classList.remove('closed'); spin(rerolls + 1, tried); }, 1400);
+      return;
+    }
+    st.spinning = false; ['#again', '#eat'].forEach(s => $(s).disabled = false);
+    show(winner, true);
+  };
+  st.spinning = true; ['#pick', '#again', '#eat'].forEach(s => $(s).disabled = true);
+  hideMap();
+  if (list.length === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
   const reel = $('#reel'); reel.classList.add('spinning'); reel.classList.remove('landed');
-  $('#q').textContent = 'Thinking…';
-  const DURATION = 2200;
+  $('#q').textContent = rerolls ? 'Rolling again…' : 'Thinking…'; if (rerolls) $('#details').innerHTML = '';
+  const DURATION = rerolls ? 1500 : 2200;
   let start = null, nextAt = 0, k = Math.floor(Math.random() * list.length);
   const tick = ts => {
     if (start === null) start = ts;
     const u = Math.min(1, (ts - start) / DURATION);
-    if (u >= 1) { st.spinning = false; $('#again').disabled = false; $('#eat').disabled = false; show(winner, true); return; }
+    if (u >= 1) { land(); return; }
     if (ts >= nextAt) {
       k = (k + 1) % list.length;
       if (list[k] === winner && u < 0.85) k = (k + 1) % list.length;
@@ -626,23 +658,15 @@ function renderRoute(p, mode, r, loading) {
     <a class="gm" href="${esc(gm)}" target="_blank" rel="noopener">Navigate in Google Maps ↗</a>`;
   $('#route').querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => drawRoute(p, b.dataset.rmode));
 }
-/* ---------- switching tabs ---------- */
-async function setSource(s) {
-  st.source = s; persist();
-  $('#srcNear').classList.toggle('on', s === 'near'); $('#srcMine').classList.toggle('on', s === 'mine');
-  $('#loc').hidden = s !== 'near';
-  $('#problem').innerHTML = '';
-  st.current = null; resetStage(); st.shown = 60;
-  if (s === 'mine') await loadMine();
-  else if (st.where && !st.data.near.length && !st.loading) { loadNearby(); return; }
-  renderFilters(); renderList(); renderCredits();
+/* ---------- start ---------- */
+function start() {
+  st.current = null; resetStage(); renderFilters(); renderList(); renderCredits();
+  if (st.where) loadNearby();   // a location remembered from last time
 }
 
 $('#locForm').onsubmit = e => { e.preventDefault(); searchLocation($('#locInput').value); };
 $('#geoBtn').onclick = useMyLocation;
-$('#srcNear').onclick = () => setSource('near');
-$('#srcMine').onclick = () => setSource('mine');
-$('#pick').onclick = spin;
+$('#pick').onclick = () => spin();
 $('#again').onclick = notToday;
 $('#eat').onclick = lockIn;
 $('#never').onclick = neverSuggest;
@@ -655,7 +679,7 @@ document.addEventListener('keydown', e => {
 });
 
 renderHistory();
-setSource(st.source);   // loads nearby places too, if a location was saved
+start();
 </script>
 </body>
 </html>
