@@ -94,6 +94,8 @@
   .history { margin-top:22px; font-size:13px; color:var(--muted); }
   .history b { color:var(--text); font-weight:600; }
   .history button { padding:2px 8px; font-size:12px; margin-left:6px; }
+  .linkish { border:none; background:none; padding:0; color:var(--accent-dark); text-decoration:underline; font-size:13px; cursor:pointer; }
+  #never { color:var(--muted); }
   .credits { margin-top:26px; font-size:12px; color:var(--faint); line-height:1.6; }
   .credits a { color:var(--muted); }
 
@@ -145,8 +147,9 @@
       <button class="go" id="pick" disabled>Pick for me</button>
       <button id="again" hidden>Nah, another one</button>
       <button id="eat" hidden>Let's go 👍</button>
+      <button id="never" hidden title="Don't suggest this place again (you can undo it below the list)">🚫 Never suggest</button>
     </div>
-    <div class="hint">Press <kbd>Space</kbd> to pick · <kbd>N</kbd> for another · <kbd>Enter</kbd> to lock it in</div>
+    <div class="hint">Press <kbd>Space</kbd> to pick · <kbd>N</kbd> for another · <kbd>Enter</kbd> to lock it in · <kbd>H</kbd> to never suggest it</div>
   </section>
 
   <section class="mapbox" id="mapBox" hidden><div id="map"></div><div class="route" id="route"></div></section>
@@ -190,6 +193,7 @@ const st = {
   avoidRecent: saved.avoidRecent !== false,
   history: saved.history || [],          // [{ name, date }]
   skipped: new Set(saved.skippedDate === today() ? saved.skipped || [] : []),
+  hidden: new Set(saved.hidden || []),     // places you never want suggested
   current: null, spinning: false, shown: 60,
   data: { near: [], mine: [] }, loading: false,
 };
@@ -198,7 +202,7 @@ function persist() {
   try {
     localStorage.setItem('lunchgohere', JSON.stringify({
       source: st.source, near: st.near, mine: st.mine, where: st.where, avoidRecent: st.avoidRecent,
-      history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(),
+      history: st.history.slice(-60), skipped: [...st.skipped], skippedDate: today(), hidden: [...st.hidden],
     }));
   } catch (e) {}
 }
@@ -282,7 +286,7 @@ async function loadNearby() {
   } catch (e) { problems.push(`the hawker centre list (${esc(e.message)})`); }
   try {
     const j = await loadJSON(PLACES_FILE);
-    all.push(...j.places.map(p => ({ name: p.n, type: p.y, lat: p.lat, lon: p.lon, notes: p.s || '', tags: p.g || [] })));
+    all.push(...j.places.map(p => ({ name: p.n, type: p.y, lat: p.lat, lon: p.lon, notes: (p.s || '').replace(/\b1 places to eat/, '1 place to eat').replace(/^Food courts: ([^,·]+) · /, 'Food court: $1 · '), tags: p.g || [] })));
   } catch (e) { problems.push(`the coffee shop, café, mall and campus list (${esc(e.message)})`); }
   if (problems.length) $('#problem').innerHTML = `<div class="problem">Couldn't load ${problems.join(' or ')}.</div>`;
   st.loading = false;
@@ -369,6 +373,7 @@ function why(p) { // reason a place is filtered out, or '' if it's in
     if (f.maxMins && p.mins > f.maxMins) return 'too far';
   }
   if (f.tags.some(t => !p.tags.includes(t))) return 'tags';
+  if (st.hidden.has(p.name)) return 'hidden';
   if (st.skipped.has(p.name)) return 'not today';
   if (st.avoidRecent && recentNames().has(p.name)) return 'had it recently';
   return '';
@@ -417,9 +422,12 @@ function renderFilters() {
 function changed() { persist(); renderFilters(); renderList(); }
 
 function renderList() {
-  const ps = places(), n = candidates().length;
+  const ps = places().filter(p => !st.hidden.has(p.name)), n = candidates().length;
+  const nHidden = places().length - ps.length;
   if (st.source === 'near' && !st.where) { $('#count').textContent = ''; $('#list').innerHTML = ''; $('#pick').disabled = true; return; }
-  $('#count').textContent = ps.length ? `${n} of ${ps.length} places fit${n ? (st.source === 'near' ? ' · nearest first' : '') : ': loosen the filters above'}` : (st.loading ? '' : 'No places found.');
+  $('#count').innerHTML = esc(ps.length ? `${n} of ${ps.length} places fit${n ? (st.source === 'near' ? ' · nearest first' : '') : ': loosen the filters above'}` : (st.loading ? '' : 'No places found.'))
+    + (nHidden ? ` · ${nHidden} hidden <button class="linkish" id="unhide">Unhide all</button>` : '');
+  const uh = $('#unhide'); if (uh) uh.onclick = () => { st.hidden.clear(); persist(); renderList(); };
   const shown = ps.slice(0, st.shown);
   $('#list').innerHTML = shown.map((p, i) => {
     const out = why(p), T = TYPES[p.type];
@@ -444,7 +452,7 @@ function mapLinks(p) {
 }
 function resetStage() {
   $('#reel').textContent = '…'; $('#details').innerHTML = ''; $('#q').textContent = "Where's lunch today?";
-  $('#again').hidden = $('#eat').hidden = true; $('#pick').textContent = 'Pick for me';
+  $('#again').hidden = $('#eat').hidden = $('#never').hidden = true; $('#pick').textContent = 'Pick for me';
   hideMap();
 }
 function show(p, landed) {
@@ -456,7 +464,7 @@ function show(p, landed) {
   $('#q').textContent = 'Lunch go here:';
   $('#details').innerHTML = `<div class="facts"><span class="fact">${T ? T.icon + ' ' + T.label : typeIcon(p.typeLabel) + esc(p.typeLabel)}</span><span class="fact">${travel(p)}</span>${p.tags.map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
     ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note">${mapLinks(p)}</div>`;
-  $('#again').hidden = false; $('#eat').hidden = false;
+  $('#again').hidden = false; $('#eat').hidden = false; $('#never').hidden = !st.current.name;
   showMap(p);
   $('#pick').textContent = 'Pick again';
   renderList();
@@ -515,11 +523,17 @@ function spin() {
   };
   requestAnimationFrame(tick);
 }
+function neverSuggest() {
+  if (!st.current || st.spinning) return;
+  st.hidden.add(st.current.name); persist();
+  if (candidates().length) spin();
+  else { st.current = null; resetStage(); renderList(); }
+}
 function notToday() {
   if (!st.current || st.spinning) return;
   st.skipped.add(st.current.name); persist();
   if (candidates().length) spin();
-  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, widen the distance, or tomorrow is a new day.</div>'; st.current = null; $('#again').hidden = $('#eat').hidden = true; renderList(); }
+  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, widen the distance, or tomorrow is a new day.</div>'; st.current = null; $('#again').hidden = $('#eat').hidden = $('#never').hidden = true; renderList(); }
 }
 function lockIn() {
   if (!st.current || st.spinning) return;
@@ -527,7 +541,7 @@ function lockIn() {
   st.history.push({ name: st.current.name, date: today() });
   persist(); renderHistory();
   $('#q').textContent = 'Decided! Enjoy lunch at';
-  $('#again').hidden = $('#eat').hidden = true;
+  $('#again').hidden = $('#eat').hidden = $('#never').hidden = true;
   $('#pick').textContent = 'Pick again';
 }
 
@@ -643,10 +657,12 @@ $('#srcMine').onclick = () => setSource('mine');
 $('#pick').onclick = spin;
 $('#again').onclick = notToday;
 $('#eat').onclick = lockIn;
+$('#never').onclick = neverSuggest;
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); spin(); }
   else if (e.key === 'n' || e.key === 'N') notToday();
+  else if (e.key === 'h' || e.key === 'H') neverSuggest();
   else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') lockIn();
 });
 

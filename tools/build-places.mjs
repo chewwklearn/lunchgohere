@@ -22,12 +22,17 @@ export const AREAS_QUERY = `[out:json][timeout:180];
 area["ISO3166-1"="SG"][admin_level=2]->.sg;
 (
   nwr["amenity"~"^(university|college)$"](area.sg);
+  nwr["building"="dormitory"](area.sg);
   nwr["shop"="mall"]["name"](area.sg);
 );
 out geom;`;
 
 // public universities, polytechnics, ITE and arts schools (their canteens welcome visitors)
-const CAMPUS_OK = /universit|polytechnic|\bITE\b|\bNUS\b|\bNTU\b|\bSMU\b|\bSUTD\b|\bSIT\b|\bSUSS\b|LASALLE|NAFA|nanyang academy|institute of education|school of (accountancy|business|economics|computing|law|social sciences|medicine)|lee kong chian|INSEAD|ESSEC|college of the arts|NUS College|Cendana|Elm College|Saga College|Tembusu|Yale-NUS/i;
+const CAMPUS_OK = /universit|polytechnic|\bITE\b|\bNUS\b|\bNTU\b|\bSMU\b|\bSUTD\b|\bSIT\b|\bSUSS\b|LASALLE|NAFA|nanyang academy|institute of education|school of (accountancy|business|economics|computing|law|social sciences|medicine)|lee kong chian|INSEAD|ESSEC|college of the arts/i;
+// residents-only dining halls: shops inside these outlines are left out altogether
+const RESIDENTIAL = /residential college|NUS College|Cendana|Elm College|Saga College|Tembusu|Yale-NUS|College of Alice|Ridge View|RC4|\bCAPT\b|\bhall\b|hall of residence|residence|hostel|dormitor|house\b|\bPGP\b|prince george|graduate (residence|housing)/i;
+// eateries that are for staff, students or members only
+const PRIVATE_EATERY = /dining hall|staff (canteen|cafe|café|lounge)|staff only|members|residents|faculty club|officers' mess|\bmess\b/i;
 // junior colleges and schools for children aren't open to the public
 const CAMPUS_SKIP = /junior college|millennia institute|(raffles|hwa chong) institution|anglo-chinese school|madrasah|hostel|boarding|secondary|primary|kindergarten|preschool|pre-school|childcare|international school|school of the arts/i;
 const KOPI = /kopitiam|kopi|coffee ?shop|eating house|food house|food court|canteen|koufu|food republic|food junction/i;
@@ -95,11 +100,12 @@ function listInside(names, max = 6) {
 
 export function build(food, areas, hawkers) {
   const nea = (hawkers && hawkers.hawkers) || [];
-  const campuses = [], malls = [];
+  const campuses = [], malls = [], noGo = [];
   for (const e of (areas && areas.elements) || []) {
     const t = e.tags || {};
     if (!t.name) continue;
     if (t.shop === 'mall') { const a = area(e, 'mall', 60); if (a) malls.push(a); }
+    else if (t.building === 'dormitory' || RESIDENTIAL.test(t.name + ' ' + (t['name:en'] || ''))) { const a = area(e, 'nogo', 40); if (a) noGo.push(a); }
     else if (CAMPUS_OK.test(t.name + ' ' + (t['name:en'] || '')) && !CAMPUS_SKIP.test(t.name + ' ' + (t['name:en'] || ''))) {
       const a = area(e, 'campus', 150); if (a) campuses.push(a);
     }
@@ -118,6 +124,8 @@ export function build(food, areas, hawkers) {
   for (const e of food.elements || []) {
     const t = e.tags || {}, p = pos(e);
     if (!p || t.shop === 'mall' || !t.name || /^[(\[]/.test(t.name.trim())) continue;   // unnamed or "(chinese)"
+    if (/^(private|no|members|permit)$/.test(t.access || '') || PRIVATE_EATERY.test(t.name)) continue;   // not open to the public
+    if (noGo.some(a => contains(a, p[0], p[1]))) continue;                       // inside a residential college or hall
     const name = nameOf(t), [lat, lon] = p;
     if (t.amenity === 'marketplace' && (WET_ONLY.test(name) || (/market/i.test(name) && !/food|hawker/i.test(name)))) continue;
     const isCourt = t.amenity === 'food_court' || KOPI.test(name) || (t.amenity === 'marketplace' && HAWKERISH.test(name));
@@ -151,7 +159,8 @@ export function build(food, areas, hawkers) {
     const inside = m.inside.sort((a, b) => b.court - a.court);
     const courts = inside.filter(x => x.court).map(x => x.name);
     const s = inside.length
-      ? (courts.length ? `Food courts: ${listInside(courts, 3)} · ` : '') + `${inside.length} places to eat inside, e.g. ${listInside(inside.filter(x => !x.court).map(x => x.name), 4) || listInside(courts, 4)}`
+      ? [courts.length ? `Food court${courts.length > 1 ? 's' : ''}: ${listInside(courts, 3)}` : '',
+         inside.length > courts.length ? `${inside.length} place${inside.length > 1 ? 's' : ''} to eat inside, e.g. ${listInside(inside.filter(x => !x.court).map(x => x.name), 4)}` : ''].filter(Boolean).join(' · ')
       : 'Food court & restaurants inside';
     push(m.name, 'mall', m.lat, m.lon, [s, addrOf(m.tags)].filter(Boolean).join(' · '), tagsOf(inside.map(x => x.t), ['aircon']), inside.length);
   }

@@ -15,7 +15,7 @@ Type a postal code, address or place (e.g. `238801` or `Tampines Hub`), or press
 | 🛍️ Shopping malls | A mall, listing the food courts and places to eat inside | OpenStreetMap |
 | 🎓 Schools (uni, poly, ITE) | A university, polytechnic, ITE or arts school campus with canteens, listing them | OpenStreetMap |
 
-Shops inside a mall or campus (cafés, food courts, stalls) are listed under it rather than suggested on their own. Primary school, secondary school and junior college canteens aren't open to the public, so they're left out.
+Shops inside a mall or campus (cafés, food courts, stalls) are listed under it rather than suggested on their own. Places that aren't open to the public are left out: primary school, secondary school and junior college canteens, residential colleges and halls (e.g. Cendana College, NTU halls), and anything mapped as private, staff-only or a dining hall.
 
 - **Getting there:** **🚶 Walk** shows places within **1 km**. **🚗 Drive** and **Either** show places within **4 km**. Times in the list are rough estimates.
 - **Map and directions:** once a place is picked, a map shows where you are, the place, and the walking or driving route, with turn-by-turn directions and the real travel time. Switch between 🚶 Walk and 🚗 Drive there, or press **Navigate in Google Maps** to be guided on your phone.
@@ -49,6 +49,7 @@ Lines starting with `#` are ignored. If a value contains a comma, put it in "dou
 
 - **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one. Nearer places come up a bit more often.
 - **Nah, another one** (or **N**) skips that place for the rest of today and picks again.
+- **🚫 Never suggest** (or **H**) hides a place for good, e.g. one that turns out to be private. **Unhide all** (beside the place count) brings them back.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
 - Click any place in the list to choose it yourself.
 
