@@ -1,6 +1,6 @@
 # Lunch go here?
 
-Can't decide where to eat? Tell it where you are and let it pick a place that's open now. Works on phones and computers.
+Lunchtime, and the whole team says "anything lah"? Tell it where you are and let it pick a place that's open now. Works on phones and computers.
 
 **Use it:** https://chewwklearn.github.io/lunchgohere/
 
