@@ -33,7 +33,7 @@ OpenStreetMap is edited by volunteers, so a few places may be missing or out of 
 
 - **Pick for me** (or **Space**) spins through the places that fit your filters and lands on one. Nearer places, and places known to be open, come up a bit more often.
 - **Is it open?** Every pick is checked against the time in Singapore. If it's closed, it says so and rolls again, up to 3 times, after which it picks straight from the places that are open. Hawker centres count as closed on NEA's cleaning or works days (from [Dates of Hawker Centres Closure](https://data.gov.sg/datasets/d_bda4baa634dd1cc7a6c7cad5f19e2d68/view)). Coffee shops, malls and campus canteens use their opening hours on OpenStreetMap; where none are listed, the pick says "hours not listed" so you can check first.
-- **Nah, another one** (or **N**) skips that place for the rest of today and picks again.
+- Once a place is picked, the same button says **Nah, another one** (still **Space**, or **N**): it skips that place for the rest of today and picks again.
 - **🚫 Never suggest** (or **H**) hides a place for good, e.g. one that turns out to be private. **Unhide all** (beside the place count) brings them back.
 - **Let's go 👍** (or **Enter**) saves it as today's lunch. By default, places you've had in the last 3 days are skipped.
 

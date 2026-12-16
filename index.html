@@ -89,7 +89,7 @@
     #reel { font-size:clamp(24px, 7.5vw, 34px); line-height:1.2; }
     .facts { gap:6px; } .fact { font-size:13px; }
     .note a { display:inline-block; padding:6px 8px; }
-    .actions { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+    .actions { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
     .actions .go { grid-column:1 / -1; padding:14px; font-size:18px; }
     .actions button:not(.go) { min-height:46px; padding:8px 6px; font-size:14px; line-height:1.2; }
     .filters { display:block; margin:18px 0 10px; }
@@ -160,11 +160,10 @@
     <div id="details"></div>
     <div class="actions">
       <button class="go" id="pick" disabled>Pick for me</button>
-      <button id="again" hidden>Nah, another one</button>
       <button id="eat" hidden>Let's go 👍</button>
       <button id="never" hidden title="Don't suggest this place again (you can undo it below the list)">🚫 Never suggest</button>
     </div>
-    <div class="hint">Press <kbd>Space</kbd> to pick · <kbd>N</kbd> for another · <kbd>Enter</kbd> to lock it in · <kbd>H</kbd> to never suggest it</div>
+    <div class="hint">Press <kbd>Space</kbd> to pick or for another · <kbd>Enter</kbd> to lock it in · <kbd>H</kbd> to never suggest it</div>
   </section>
 
   <section class="mapbox" id="mapBox" hidden><div id="map"></div><div class="route" id="route"></div></section>
@@ -375,7 +374,7 @@ function mapLinks(p) {
 }
 function resetStage() {
   $('#reel').textContent = '…'; $('#details').innerHTML = ''; $('#q').textContent = "Where's lunch today?";
-  $('#again').hidden = $('#eat').hidden = $('#never').hidden = true; $('#pick').textContent = 'Pick for me';
+  $('#eat').hidden = $('#never').hidden = true; $('#pick').textContent = 'Pick for me';
   hideMap();
 }
 function show(p, landed) {
@@ -388,9 +387,9 @@ function show(p, landed) {
   const o = p.lat != null ? openNow(p) : null;
   $('#details').innerHTML = `<div class="facts"><span class="fact">${T.icon} ${T.label}</span><span class="fact">${travel(p)}</span>${o ? `<span class="fact open-${o.state}">${o.state === 'open' ? '🟢' : o.state === 'closed' ? '🔴' : '⚪'} ${esc(o.text)}</span>` : ''}${p.tags.filter(t => !(o && t === '24 hours')).map(t => `<span class="fact">${esc(t)}</span>`).join('')}</div>
     ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}<div class="note">${mapLinks(p)}</div>`;
-  $('#again').hidden = false; $('#eat').hidden = false; $('#never').hidden = !st.current.name;
+  $('#eat').hidden = false; $('#never').hidden = !st.current.name;
   showMap(p);
-  $('#pick').textContent = 'Pick again';
+  $('#pick').textContent = 'Nah, another one';
   renderList();
 }
 function renderHistory() {
@@ -503,10 +502,10 @@ function spin(rerolls = 0, tried = new Set()) {
   const now = sgNow(), all = candidates().filter(p => !tried.has(p));
   const list = rerolls >= MAX_REROLLS ? all.filter(p => openNow(p, now).state !== 'closed') : all;
   if (!list.length) {
-    st.spinning = false; ['#pick', '#again', '#eat'].forEach(s => $(s).disabled = false); st.current = null;
+    st.spinning = false; ['#pick', '#eat'].forEach(s => $(s).disabled = false); st.current = null;
     $('#reel').classList.remove('spinning'); $('#reel').textContent = candidates().length ? 'Everything that fits is closed now' : 'Out of options!';
     $('#q').textContent = 'Hmm…'; $('#details').innerHTML = '<div class="note">Try again later, loosen the filters, or switch to 🚗 Drive for more places.</div>';
-    $('#again').hidden = $('#eat').hidden = $('#never').hidden = true; hideMap(); renderList(); return;
+    $('#eat').hidden = $('#never').hidden = true; hideMap(); renderList(); return;
   }
   const winner = weightedPick(list, now);
   const land = () => {
@@ -519,10 +518,10 @@ function spin(rerolls = 0, tried = new Set()) {
       setTimeout(() => { reel.classList.remove('closed'); spin(rerolls + 1, tried); }, 1400);
       return;
     }
-    st.spinning = false; ['#again', '#eat'].forEach(s => $(s).disabled = false);
+    st.spinning = false; ['#pick', '#eat'].forEach(s => $(s).disabled = false);
     show(winner, true);
   };
-  st.spinning = true; ['#pick', '#again', '#eat'].forEach(s => $(s).disabled = true);
+  st.spinning = true; ['#pick', '#eat'].forEach(s => $(s).disabled = true);
   hideMap();
   if (list.length === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
   const reel = $('#reel'); reel.classList.add('spinning'); reel.classList.remove('landed');
@@ -553,7 +552,7 @@ function notToday() {
   if (!st.current || st.spinning) return;
   st.skipped.add(st.current.name); persist();
   if (candidates().length) spin();
-  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, widen the distance, or tomorrow is a new day.</div>'; st.current = null; $('#again').hidden = $('#eat').hidden = $('#never').hidden = true; renderList(); }
+  else { $('#reel').textContent = 'Out of options!'; $('#details').innerHTML = '<div class="note">Loosen the filters, widen the distance, or tomorrow is a new day.</div>'; st.current = null; $('#eat').hidden = $('#never').hidden = true; renderList(); }
 }
 function lockIn() {
   if (!st.current || st.spinning) return;
@@ -561,8 +560,8 @@ function lockIn() {
   st.history.push({ name: st.current.name, date: today() });
   persist(); renderHistory();
   $('#q').textContent = 'Decided! Enjoy lunch at';
-  $('#again').hidden = $('#eat').hidden = $('#never').hidden = true;
-  $('#pick').textContent = 'Pick again';
+  $('#eat').hidden = $('#never').hidden = true;
+  $('#pick').textContent = 'Pick for me';
 }
 
 
@@ -666,14 +665,15 @@ function start() {
 
 $('#locForm').onsubmit = e => { e.preventDefault(); searchLocation($('#locInput').value); };
 $('#geoBtn').onclick = useMyLocation;
-$('#pick').onclick = () => spin();
-$('#again').onclick = notToday;
+// one button: picks, or once something is picked, skips it for today and picks another
+function pickOrNext() { if (st.current && !$('#eat').hidden) notToday(); else spin(); }
+$('#pick').onclick = pickOrNext;
 $('#eat').onclick = lockIn;
 $('#never').onclick = neverSuggest;
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === ' ') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); spin(); }
-  else if (e.key === 'n' || e.key === 'N') notToday();
+  if (e.key === ' ') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); pickOrNext(); }
+  else if (e.key === 'n' || e.key === 'N') pickOrNext();
   else if (e.key === 'h' || e.key === 'H') neverSuggest();
   else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') lockIn();
 });

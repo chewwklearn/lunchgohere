@@ -9,9 +9,14 @@
 
 // food hubs: named business or lifestyle precincts (OpenStreetMap landuse=commercial or retail)
 // whose food is open to the public. Everything to eat inside one is suggested as one location, like a mall.
-// Add a name here (exactly as on openstreetmap.org) to include another one.
-export const FOOD_HUBS = ['Geneo'];
-const hubFilter = `["landuse"~"^(commercial|retail)$"]["name"~"^(${FOOD_HUBS.join('|')})$"]`;
+// Add a name here (exactly as on openstreetmap.org) to include another one. Leave out town centres
+// that already have an NEA hawker centre, and areas that are mostly a mall: those are suggested already.
+export const FOOD_HUBS = [
+  // around one-north, Science Park and Holland
+  'Geneo', 'Biopolis', 'Fusionopolis 2A', 'Solaris', 'The Metropolis', 'Mapletree Business City',
+  'Rochester Commons', 'Gillman Barracks', 'Dempsey Hill', 'DEMPSEY 6ix AND 7even',
+];
+const hubFilter = `["landuse"~"^(commercial|retail)$"]["name"~"^(${FOOD_HUBS.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\\\$&')).join('|')})$"]`;
 
 export const FOOD_QUERY = `[out:json][timeout:180];
 area["ISO3166-1"="SG"][admin_level=2]->.sg;
