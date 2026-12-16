@@ -7,13 +7,22 @@
 //   node tools/build-places.mjs food.json areas.json data/hawkers.json data/places.json
 // It is plain JavaScript, so build() also runs in a browser.
 
+// food hubs: named business or lifestyle precincts (OpenStreetMap landuse=commercial or retail)
+// whose food is open to the public. Everything to eat inside one is suggested as one location, like a mall.
+// Add a name here (exactly as on openstreetmap.org) to include another one.
+export const FOOD_HUBS = ['Geneo'];
+const hubFilter = `["landuse"~"^(commercial|retail)$"]["name"~"^(${FOOD_HUBS.join('|')})$"]`;
+
 export const FOOD_QUERY = `[out:json][timeout:180];
 area["ISO3166-1"="SG"][admin_level=2]->.sg;
+wr${hubFilter}(area.sg);
+map_to_area->.hubs;
 (
   nwr["amenity"~"^(cafe|food_court)$"]["name"](area.sg);
   nwr["amenity"~"^(restaurant|fast_food)$"]["name"~"kopitiam|kopi|coffee ?shop|eating house|food house|food court|canteen",i](area.sg);
   nwr["amenity"="marketplace"]["name"~"hawker|food cent|market",i](area.sg);
   nwr["shop"="mall"]["name"](area.sg);
+  nwr["amenity"~"^(restaurant|fast_food)$"]["name"](area.hubs);
 );
 out center tags;`;
 
@@ -24,6 +33,7 @@ area["ISO3166-1"="SG"][admin_level=2]->.sg;
   nwr["amenity"~"^(university|college)$"](area.sg);
   nwr["building"="dormitory"](area.sg);
   nwr["shop"="mall"]["name"](area.sg);
+  wr${hubFilter}(area.sg);
 );
 out geom;`;
 
@@ -105,6 +115,7 @@ export function build(food, areas, hawkers) {
     const t = e.tags || {};
     if (!t.name) continue;
     if (t.shop === 'mall') { const a = area(e, 'mall', 60); if (a) malls.push(a); }
+    else if (t.landuse && FOOD_HUBS.includes(t.name)) { const a = area(e, 'hub', 60); if (a) malls.push(a); }
     else if (t.building === 'dormitory' || RESIDENTIAL.test(t.name + ' ' + (t['name:en'] || ''))) { const a = area(e, 'nogo', 40); if (a) noGo.push(a); }
     else if (CAMPUS_OK.test(t.name + ' ' + (t['name:en'] || '')) && !CAMPUS_SKIP.test(t.name + ' ' + (t['name:en'] || ''))) {
       const a = area(e, 'campus', 150); if (a) campuses.push(a);
@@ -162,7 +173,8 @@ export function build(food, areas, hawkers) {
       ? [courts.length ? `Food court${courts.length > 1 ? 's' : ''}: ${listInside(courts, 3)}` : '',
          inside.length > courts.length ? `${inside.length} place${inside.length > 1 ? 's' : ''} to eat inside, e.g. ${listInside(inside.filter(x => !x.court).map(x => x.name), 4)}` : ''].filter(Boolean).join(' · ')
       : 'Food court & restaurants inside';
-    push(m.name, 'mall', m.lat, m.lon, [s, addrOf(m.tags)].filter(Boolean).join(' · '), tagsOf(inside.map(x => x.t), ['aircon']), inside.length, (m.tags.opening_hours || '').trim());
+    if (m.kind === 'hub' && !inside.length) continue;   // a food hub with nothing mapped inside yet
+    push(m.name, 'mall', m.lat, m.lon, [s, addrOf(m.tags)].filter(Boolean).join(' · '), tagsOf(inside.map(x => x.t), m.kind === 'hub' ? [] : ['aircon']), inside.length, (m.tags.opening_hours || '').trim());
   }
   // a campus can be mapped as several areas with the same name: join them
   const byCampus = new Map();

@@ -1,4 +1,4 @@
-{"generated":"2026-12-15T15:15:23Z","source":"OpenStreetMap contributors (ODbL), via the Overpass API","places":[{"n":"ITE College Central","y":"campus","lat":1.377278,"lon":103.856483,"s":"5 canteens & cafés: Central Delights, Foodgle Hub, Tea Tree Cafe, Yakitori Café, Delicatessen Café","k":5},
+{"generated":"2026-12-16T12:42:29.047Z","source":"OpenStreetMap contributors (ODbL), via the Overpass API","places":[{"n":"ITE College Central","y":"campus","lat":1.377278,"lon":103.856483,"s":"5 canteens & cafés: Central Delights, Foodgle Hub, Tea Tree Cafe, Yakitori Café, Delicatessen Café","k":5},
 {"n":"Lee Kong Chian School of Business","y":"campus","lat":1.295031,"lon":103.850646,"s":"1 canteen & café: Ah Nam Kopi","k":1,"h":["Mo-Fr 08:00-17:00; Sa 09:00-15:30"]},
 {"n":"NAFA Campus 1","y":"campus","lat":1.300097,"lon":103.851618,"s":"3 canteens & cafés: Toast Box, Skosh","g":["aircon"],"k":3,"h":["Mo-Su 08:30-17:00"]},
 {"n":"Nanyang Polytechnic","y":"campus","lat":1.379529,"lon":103.849318,"s":"6 canteens & cafés: North Canteen, South Canteen, Foodgle Hub, Koufu, Food Connect +1 more","g":["halal","vegetarian"],"k":6,"h":["Mo-Fr 07:30-19:30, Sa 07:30-14:00, Su off","Mo-Fr 07:30-19:30; Sa 07:30-14:00; Su off","Mo-Fr 09:30-19:00, Sa off, Su off"]},
@@ -589,6 +589,7 @@
 {"n":"Funan","y":"mall","lat":1.291389,"lon":103.849987,"s":"12 places to eat inside, e.g. PPP Coffee, LiHO TEA, Ya Kun Kaya Toast, dal.komm coffee +8 more · 107 North Bridge Road","g":["aircon"],"k":12,"h":"Mo-Su, PH 09:00-22:00"},
 {"n":"Fusionopolis 1","y":"mall","lat":1.299243,"lon":103.78757,"s":"Food court: Koufu · 5 places to eat inside, e.g. Starbucks, Ya Kun Kaya Toast, SaladStop!, Dutch Colony · 1 Fusionopolis Way","g":["aircon"],"k":5},
 {"n":"Gek Poh Shopping Centre","y":"mall","lat":1.349059,"lon":103.697726,"s":"Food court: Koufu · 762 Jurong West Street 75","g":["aircon"],"k":1},
+{"n":"Geneo","y":"mall","lat":1.29187,"lon":103.786361,"s":"14 places to eat inside, e.g. Fun Toast, Makan Street, Din Tai Fung, Putien +10 more","k":14},
 {"n":"GR.ID","y":"mall","lat":1.300095,"lon":103.849288,"s":"4 places to eat inside, e.g. Luckin Coffee, Tre Chafé, Mixue, LiHO Tea · 1 Selegie Road","g":["aircon"],"k":4,"h":"Mo-Su 10:00-22:00"},
 {"n":"Grandlink Square","y":"mall","lat":1.314293,"lon":103.891535,"s":"Food court & restaurants inside · 511 Guillemard Road","g":["aircon"]},
 {"n":"Grantral Mall @ Clementi","y":"mall","lat":1.314296,"lon":103.765138,"s":"1 place to eat inside, e.g. Mixue · 3151 Commonwealth Avenue West","g":["aircon"],"k":1},

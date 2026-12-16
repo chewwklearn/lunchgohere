@@ -12,7 +12,7 @@ Enter your current location (a postal code, address or place, e.g. `238801` or `
 | --- | --- | --- |
 | 🏮 Hawker centres | Every open NEA hawker centre, with its number of cooked-food stalls | [NEA via data.gov.sg](https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view) |
 | ☕ Coffee shops & food courts | A kopitiam, eating house or food court on its own, e.g. at an HDB block | OpenStreetMap |
-| 🛍️ Shopping malls | A mall, listing the food courts and places to eat inside | OpenStreetMap |
+| 🛍️ Malls & food hubs | A mall, or a business precinct with lots of food open to the public (e.g. Geneo at Science Park), listing the food courts and restaurants inside | OpenStreetMap. Food hubs are listed by name in `FOOD_HUBS` in [`tools/build-places.mjs`](tools/build-places.mjs) |
 | 🎓 Schools (uni, poly, ITE) | A university, polytechnic, ITE or arts school campus with canteens, listing them | OpenStreetMap |
 
 Shops inside a mall or campus (cafés, food courts, stalls) are listed under it rather than suggested on their own. Places that aren't open to the public are left out: primary school, secondary school and junior college canteens, residential colleges and halls (e.g. Cendana College, NTU halls), and anything mapped as private, staff-only or a dining hall.

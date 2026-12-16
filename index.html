@@ -149,7 +149,7 @@
       <input type="search" id="locInput" placeholder="e.g. 238801 or Tampines Hub" autocomplete="off" enterkeyhint="search">
       <button type="button" id="geoBtn" title="Use this device's location" aria-label="Use my location">◎<span class="long"> Use my location</span></button>
     </form>
-    <div id="where">I'll suggest a hawker centre, coffee shop, shopping mall or school campus to go to: within 1 km on foot or 4 km by car, with a map to get there.</div>
+    <div id="where">I'll suggest a hawker centre, coffee shop, mall, food hub or school campus to go to: within 1 km on foot or 4 km by car, with a map to get there.</div>
   </section>
 
   <div id="problem"></div>
@@ -189,7 +189,7 @@ const PLACES_FILE = 'data/places.json';   // coffee shops, cafés, malls and cam
 const TYPES = {
   hawker:     { icon: '🏮', label: 'Hawker centre',  plural: 'Hawker centres' },
   coffeeshop: { icon: '☕', label: 'Coffee shop',    plural: 'Coffee shops & food courts' },
-  mall:       { icon: '🛍️', label: 'Shopping mall',  plural: 'Shopping malls' },
+  mall:       { icon: '🛍️', label: 'Mall / food hub', plural: 'Malls & food hubs' },
   campus:     { icon: '🎓', label: 'School campus',  plural: 'Schools (uni, poly, ITE)' },
 };
 
@@ -404,7 +404,7 @@ const dated = f => cache[f] && cache[f].generated ? ` (updated ${esc(cache[f].ge
 function renderCredits() {
   $('#credits').innerHTML =
     `Hawker centres and their cleaning-closure dates: <a href="https://data.gov.sg/datasets/d_4a086da0a5553be1d89383cd90d07ecd/view" target="_blank" rel="noopener">National Environment Agency</a> via data.gov.sg${dated(HAWKER_FILE)}.
-       Coffee shops, food courts, malls and campuses: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors${dated(PLACES_FILE)}, so a few may be missing or out of date.
+       Coffee shops, food courts, malls, food hubs and campuses: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors${dated(PLACES_FILE)}, so a few may be missing or out of date.
        Address search by <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>. A typed address is sent to Nominatim to find it, and your starting point is sent to the FOSSGIS route server to draw directions; nothing else leaves your browser. Your last location is remembered in this browser only.
        Primary and secondary school canteens aren't open to the public, so only university, polytechnic and ITE campuses are included.
        Opening hours come from OpenStreetMap and may be out of date. Travel times are rough estimates.`;
